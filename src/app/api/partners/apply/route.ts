@@ -4,10 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/phone";
 import { getDefaultCommissionRate } from "@/lib/settings";
 import { nextReferralCode } from "@/lib/referral";
+import { createPartnerSession, hashPassword } from "@/lib/auth";
 
 const schema = z.object({
   name: z.string().min(2).max(80),
   phone: z.string().min(10),
+  email: z.string().email(),
+  password: z.string().min(6).max(128),
   city: z.string().min(2).max(80).optional(),
   nick: z
     .string()
@@ -15,7 +18,6 @@ const schema = z.object({
     .max(32)
     .regex(/^[a-z0-9_]+$/i, "nick_latin")
     .optional(),
-  email: z.string().email().optional(),
   instagram: z.string().max(120).optional(),
   tiktok: z.string().max(120).optional(),
   consent: z.literal(true),
@@ -36,14 +38,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
   }
 
-  const email = parsed.data.email?.trim().toLowerCase();
-  const nick =
-    parsed.data.nick?.toLowerCase() ||
-    `c${phone.slice(-8)}`;
+  const email = parsed.data.email.trim().toLowerCase();
+  const nick = parsed.data.nick?.toLowerCase() || `c${phone.slice(-8)}`;
 
   const existing = await prisma.partner.findFirst({
     where: {
-      OR: [{ phone }, { nick }, ...(email ? [{ email }] : [])],
+      OR: [{ phone }, { nick }, { email }],
     },
   });
   if (existing) {
@@ -63,6 +63,8 @@ export async function POST(req: Request) {
       name: parsed.data.name.trim(),
       phone,
       email,
+      passwordHash: hashPassword(parsed.data.password),
+      emailVerifiedAt: new Date(),
       city: parsed.data.city?.trim(),
       nick,
       referralCode,
@@ -74,6 +76,8 @@ export async function POST(req: Request) {
       approvedAt: new Date(),
     },
   });
+
+  await createPartnerSession(partner.id);
 
   return NextResponse.json({
     ok: true,

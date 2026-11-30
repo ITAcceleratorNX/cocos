@@ -1,38 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PhoneInput } from "@/components/PhoneInput";
 
 export default function PartnerApplyPage() {
+  const router = useRouter();
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    email: "",
+    password: "",
+    password2: "",
     city: "Алматы",
     nick: "",
     consent: true,
   });
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState<{ referralCode: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!done) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setDone(null);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [done]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (form.password.length < 6) {
+      setError("Пароль минимум 6 символов");
+      return;
+    }
+    if (form.password !== form.password2) {
+      setError("Пароли не совпадают");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -40,21 +38,28 @@ export default function PartnerApplyPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          password: form.password,
+          city: form.city,
           nick: form.nick || undefined,
+          consent: form.consent,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         const map: Record<string, string> = {
           phone_taken: "Этот телефон уже зарегистрирован",
+          email_taken: "Этот email уже зарегистрирован",
           nick_taken: "Ник занят — выберите другой",
           invalid_phone: "Проверьте номер телефона",
           validation: "Проверьте поля формы",
         };
         throw new Error(map[data.error] || data.error || "Ошибка");
       }
-      setDone({ referralCode: data.partner.referralCode });
+      router.push("/cabinet");
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка");
     } finally {
@@ -76,7 +81,7 @@ export default function PartnerApplyPage() {
 
           <div className="apply-steps">
             {[
-              ["1", "Регистрация", "Имя и телефон — кабинет сразу доступен"],
+              ["1", "Регистрация", "Имя, телефон, email и пароль"],
               ["2", "Ссылки", "Скопируйте ссылку на любой товар"],
               ["3", "Трафик", "Друг открыл товар → перешёл в Kaspi"],
               ["4", "Бонусы", "Админ начисляет по результатам"],
@@ -96,7 +101,7 @@ export default function PartnerApplyPage() {
           <form onSubmit={onSubmit} className="panel form-stack">
             <div>
               <h2 className="panel-title">Регистрация клиента</h2>
-              <p className="panel-subtitle">После регистрации войдите в кабинет по SMS-коду</p>
+              <p className="panel-subtitle">Сразу задайте пароль — им будете входить в кабинет</p>
             </div>
 
             <div className="form-field">
@@ -118,6 +123,46 @@ export default function PartnerApplyPage() {
                 placeholder="+77001234567"
                 value={form.phone}
                 onChange={(phone) => setForm((f) => ({ ...f, phone }))}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                className="input"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="password">Пароль</label>
+              <input
+                id="password"
+                className="input"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="password2">Пароль ещё раз</label>
+              <input
+                id="password2"
+                className="input"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={form.password2}
+                onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
               />
             </div>
 
@@ -164,7 +209,7 @@ export default function PartnerApplyPage() {
             {error && <p className="form-error">{error}</p>}
 
             <button type="submit" className="btn btn-primary btn-block" disabled={loading || !form.consent}>
-              {loading ? "Отправляем…" : "Зарегистрироваться"}
+              {loading ? "Создаём аккаунт…" : "Зарегистрироваться"}
             </button>
 
             <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
@@ -173,36 +218,6 @@ export default function PartnerApplyPage() {
           </form>
         </section>
       </main>
-
-      {done && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onClick={() => setDone(null)}
-        >
-          <div
-            className="modal-card panel"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="eyebrow">Готово</p>
-            <h2 className="panel-title">Ваш реферальный ID</h2>
-            <p className="panel-subtitle">
-              <code style={{ fontSize: "1.25rem" }}>{done.referralCode}</code>
-            </p>
-            <p className="muted">Войдите в кабинет, чтобы копировать ссылки на товары.</p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-              <Link href="/cabinet/login" className="btn btn-primary">
-                Войти в кабинет
-              </Link>
-              <button type="button" className="btn btn-ghost" onClick={() => setDone(null)}>
-                Закрыть
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

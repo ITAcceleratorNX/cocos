@@ -62,9 +62,14 @@ export default async function AdminClientsPage() {
                 <td>{count(c.id, "KASPI_CLICK")}</td>
                 <td>{c.bonusBalance.toLocaleString("ru-KZ")}</td>
                 <td>
-                  <Link href={`/admin/clients/${c.id}`} className="btn btn-ghost btn-sm">
-                    Карточка
-                  </Link>
+                  <div className="admin-row-actions">
+                    <Link href={`/admin/clients/${c.id}`} className="btn btn-ghost btn-sm">
+                      Карточка
+                    </Link>
+                    <Link href={`/admin/clients/${c.id}#events`} className="btn btn-ghost btn-sm">
+                      Действия
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ))}

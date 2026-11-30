@@ -1,25 +1,22 @@
 # Реферальная система (ТЗ MVP)
 
-Сайт: https://cocos-nu.vercel.app/
-
 ## Реализовано
 
-- Регистрация клиента → роль client (`Partner` APPROVED) + `referralCode` (COCO001…)
-- Вход клиента: телефон (SMS/Mobizon или mock `000000`) или email
+- Регистрация: имя, телефон, **email**, **пароль** → сразу сессия в кабинете
+- Вход: телефон или email + пароль
+- Восстановление пароля: SMS (Mobizon) или email-код → новый пароль
 - Вход админа: `/admin/login`
 - Ссылки: `/product/{slug}?ref=COCO001`
-- События: `OPEN` (открытие), `KASPI_CLICK` (до редиректа через `/go/kaspi/{slug}`)
+- События: `OPEN`, `KASPI_CLICK` (через `/go/kaspi/{slug}`)
 - Last-touch cookie `cocos_ref_code`; уникальность по `visitorId`
-- Кабинет клиента: ссылки, статистика, бонусы
-- Админ: `/admin/clients`, `/admin/analytics`, ручное начисление бонусов + история
-- Исключение self-click и простых ботов; дедуп 3 сек
+- Кабинет: ссылки с превью товара, статистика, бонусы
+- Админ: клиенты, аналитика, «Действия», ручные бонусы
 
-## Mobizon
+## SMS / email
 
-Ключ: `MOBIZON_API_KEY` (спросить Дамира / Жубаныша).  
-Пока пусто + `MOCK_SMS=true` — код в ответе API / консоли.
-
-Fallback: вкладка Email на `/cabinet/login` + опционально `RESEND_API_KEY`.
+- `MOBIZON_API_KEY` — только сброс пароля
+- `MOCK_SMS=true` — код в ответе API / логах
+- `RESEND_API_KEY` — опциональный email-fallback при сбое SMS
 
 ## Не в объёме ТЗ
 

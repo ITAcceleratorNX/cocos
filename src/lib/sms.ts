@@ -1,9 +1,6 @@
-import { getMockSmsCode, isMockSms } from "./settings";
+import { isMockSms } from "./settings";
 
-/**
- * SMS delivery. Mobizon when MOBIZON_API_KEY is set; otherwise mock (dev/MVP).
- * Credentials: ask Damir / Жубаныш. Docs: https://mobizon.kz
- */
+/** SMS via Mobizon. Without key / MOCK_SMS — log only. Docs: https://mobizon.kz */
 export async function sendSms(phone: string, message: string) {
   if (isMockSms() || !process.env.MOBIZON_API_KEY) {
     console.info("[sms:mock]", phone, message);
@@ -48,7 +45,5 @@ export async function sendSms(phone: string, message: string) {
 }
 
 export function authCodeMessage(code: string) {
-  return `CoCo's: код входа ${code}`;
+  return `CoCo's: код восстановления ${code}`;
 }
-
-export { getMockSmsCode, isMockSms };

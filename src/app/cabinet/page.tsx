@@ -74,11 +74,24 @@ export default async function CabinetPage() {
               const url = `${appUrl}/product/${p.slug}?ref=${partner.referralCode}`;
               return (
                 <div key={p.id} className="link-row">
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{p.name}</div>
-                    <code className="break-all" style={{ fontSize: "0.75rem" }}>
-                      {url}
-                    </code>
+                  <div className="link-row__product">
+                    <div className="link-row__thumb" aria-hidden={!p.imageUrl}>
+                      {p.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.imageUrl} alt="" />
+                      ) : (
+                        <span className="link-row__thumb-fallback">{p.name.slice(0, 1)}</span>
+                      )}
+                    </div>
+                    <div className="link-row__meta">
+                      <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{p.name}</div>
+                      <div className="muted" style={{ fontSize: "0.8rem", marginTop: 2 }}>
+                        {p.priceKzt.toLocaleString("ru-KZ")} ₸
+                      </div>
+                      <code className="break-all" style={{ fontSize: "0.75rem" }}>
+                        {url}
+                      </code>
+                    </div>
                   </div>
                   <CopyLinkButton value={url} />
                 </div>

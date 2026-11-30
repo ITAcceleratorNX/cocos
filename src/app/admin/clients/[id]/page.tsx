@@ -128,8 +128,8 @@ export default async function AdminClientCardPage({
         <BonusForm partnerId={client.id} />
       </section>
 
-      <section className="panel">
-        <h2 className="section-title">События</h2>
+      <section className="panel" id="events">
+        <h2 className="section-title">Действия клиента</h2>
         <div className="table-wrap">
           <table className="table">
             <thead>

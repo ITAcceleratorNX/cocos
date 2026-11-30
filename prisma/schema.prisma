@@ -69,6 +69,8 @@ model Partner {
   phone            String        @unique
   email            String?       @unique
   emailVerifiedAt  DateTime?
+  /// SHA-256 password hash; null = ещё не задан (вход только по коду)
+  passwordHash     String?
   city             String?
   nick             String        @unique
   /// Public referral id in links, e.g. COCO001

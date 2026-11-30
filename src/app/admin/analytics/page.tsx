@@ -131,9 +131,17 @@ export default async function AdminAnalyticsPage({
                     </td>
                     <td>{row._count._all}</td>
                     <td>
-                      <Link href={`/admin/clients/${row.partnerId}`} className="btn btn-ghost btn-sm">
-                        Карточка
-                      </Link>
+                      <div className="admin-row-actions">
+                        <Link href={`/admin/clients/${row.partnerId}`} className="btn btn-ghost btn-sm">
+                          Карточка
+                        </Link>
+                        <Link
+                          href={`/admin/clients/${row.partnerId}#events`}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          Действия
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 );

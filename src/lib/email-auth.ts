@@ -1,8 +1,8 @@
-import { getMockSmsCode, isMockSms } from "./settings";
+import { isMockSms } from "./settings";
 
-/** Email OTP fallback when SMS/Mobizon unavailable. */
+/** Email OTP для восстановления пароля. Без RESEND_API_KEY — mock. */
 export async function sendAuthEmail(email: string, code: string) {
-  const subject = "CoCo's — код входа";
+  const subject = "CoCo's — код восстановления пароля";
   const text = `Ваш код: ${code}. Действует 10 минут.`;
 
   if (isMockSms() || !process.env.RESEND_API_KEY) {
@@ -28,15 +28,3 @@ export async function sendAuthEmail(email: string, code: string) {
 
   return { ok: true as const, provider: "resend" as const };
 }
-
-export function getAuthMode(): "sms" | "email" {
-  const mode = (process.env.AUTH_MODE || "sms").toLowerCase();
-  if (mode === "email") return "email";
-  // Prefer email if Mobizon not configured and AUTH_MODE not forced sms
-  if (!process.env.MOBIZON_API_KEY && process.env.AUTH_MODE !== "sms") {
-    return process.env.AUTH_FALLBACK_EMAIL === "true" ? "email" : "sms";
-  }
-  return "sms";
-}
-
-export { getMockSmsCode };

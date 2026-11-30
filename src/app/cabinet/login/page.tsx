@@ -6,54 +6,42 @@ import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PhoneInput } from "@/components/PhoneInput";
 
+type IdKind = "phone" | "email";
+
 export default function CabinetLoginPage() {
   const router = useRouter();
+  const [idKind, setIdKind] = useState<IdKind>("phone");
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"id" | "code">("id");
-  const [hint, setHint] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function requestCode(e: React.FormEvent) {
+  async function loginPassword(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/request-code", {
+      const identity = idKind === "phone" ? { phone } : { email };
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ ...identity, password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "error");
-      setStep("code");
-      setHint(
-        data.mock ? `Тестовый код: ${data.code}` : "Код отправлен в SMS",
-      );
-    } catch {
-      setError("Клиент не найден или заблокирован");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, phone }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "error");
+      if (!res.ok) {
+        const map: Record<string, string> = {
+          not_found: "Клиент не найден",
+          blocked: "Аккаунт заблокирован",
+          no_password: "Пароль не задан — восстановите через «Забыли пароль?»",
+          invalid_credentials: "Неверный пароль",
+        };
+        throw new Error(map[data.error] || "Ошибка входа");
+      }
       router.push("/cabinet");
       router.refresh();
-    } catch {
-      setError("Неверный код");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка");
     } finally {
       setLoading(false);
     }
@@ -68,11 +56,28 @@ export default function CabinetLoginPage() {
             <div>
               <p className="eyebrow">Кабинет клиента</p>
               <h1 className="panel-title">Вход</h1>
-              <p className="panel-subtitle">Код придёт в SMS на ваш номер</p>
+              <p className="panel-subtitle">Войдите по телефону или email и паролю</p>
             </div>
 
-            {step === "id" ? (
-              <form onSubmit={requestCode} className="form-stack">
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${idKind === "phone" ? "btn-primary" : "btn-ghost"}`}
+                onClick={() => setIdKind("phone")}
+              >
+                Телефон
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${idKind === "email" ? "btn-primary" : "btn-ghost"}`}
+                onClick={() => setIdKind("email")}
+              >
+                Email
+              </button>
+            </div>
+
+            <form onSubmit={loginPassword} className="form-stack">
+              {idKind === "phone" ? (
                 <div className="form-field">
                   <label htmlFor="phone">Телефон</label>
                   <PhoneInput
@@ -83,46 +88,42 @@ export default function CabinetLoginPage() {
                     required
                   />
                 </div>
-                {error && <p className="form-error">{error}</p>}
-                <button className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? "Отправляем…" : "Получить код"}
-                </button>
-                <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: "0.85rem" }}>
-                  Нет аккаунта? <Link href="/partner">Регистрация</Link>
-                </p>
-              </form>
-            ) : (
-              <form onSubmit={verify} className="form-stack">
-                {hint && <p className="form-ok">{hint}</p>}
+              ) : (
                 <div className="form-field">
-                  <label htmlFor="code">Код из SMS</label>
+                  <label htmlFor="email">Email</label>
                   <input
-                    id="code"
+                    id="email"
                     className="input"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="123456"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                   />
                 </div>
-                {error && <p className="form-error">{error}</p>}
-                <button className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? "Проверяем…" : "Войти"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-block"
-                  onClick={() => {
-                    setStep("id");
-                    setError(null);
-                  }}
-                >
-                  Назад
-                </button>
-              </form>
-            )}
+              )}
+              <div className="form-field">
+                <label htmlFor="password">Пароль</label>
+                <input
+                  id="password"
+                  className="input"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                  minLength={6}
+                />
+              </div>
+              {error && <p className="form-error">{error}</p>}
+              <button className="btn btn-primary btn-block" disabled={loading}>
+                {loading ? "Входим…" : "Войти"}
+              </button>
+              <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: "0.85rem" }}>
+                <Link href="/cabinet/recover">Забыли пароль?</Link>
+                {" · "}
+                <Link href="/partner">Регистрация</Link>
+              </p>
+            </form>
           </div>
         </div>
       </main>
