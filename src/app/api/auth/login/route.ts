@@ -50,6 +50,9 @@ export async function POST(req: Request) {
   if (partner.status === "BLOCKED") {
     return NextResponse.json({ error: "blocked" }, { status: 403 });
   }
+  if (partner.status === "PENDING") {
+    return NextResponse.json({ error: "pending" }, { status: 403 });
+  }
   if (!partner.passwordHash) {
     return NextResponse.json({ error: "no_password" }, { status: 400 });
   }

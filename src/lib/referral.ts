@@ -48,7 +48,7 @@ export async function recordReferralEvent(params: {
   const partner = await prisma.partner.findUnique({
     where: { referralCode: params.referralCode.toUpperCase() },
   });
-  if (!partner || partner.status === "BLOCKED") {
+  if (!partner || partner.status !== "APPROVED") {
     return { ok: false as const, reason: "invalid_ref" };
   }
   if (params.actorPartnerId && params.actorPartnerId === partner.id) {

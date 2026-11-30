@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/phone";
 import { getDefaultCommissionRate } from "@/lib/settings";
 import { nextReferralCode } from "@/lib/referral";
-import { createPartnerSession, hashPassword } from "@/lib/auth";
+import { hashPassword } from "@/lib/auth";
 
 const schema = z.object({
   name: z.string().min(2).max(80),
@@ -70,27 +70,20 @@ export async function POST(req: Request) {
       referralCode,
       instagram: parsed.data.instagram?.trim(),
       tiktok: parsed.data.tiktok?.trim(),
-      status: "APPROVED",
+      status: "PENDING",
       commissionRate: getDefaultCommissionRate(),
       agreedAt: new Date(),
-      approvedAt: new Date(),
     },
   });
 
-  await createPartnerSession(partner.id);
-
   return NextResponse.json({
     ok: true,
+    pending: true,
     partner: {
       id: partner.id,
       nick: partner.nick,
       referralCode: partner.referralCode,
       status: partner.status,
-    },
-    client: {
-      id: partner.id,
-      referralCode: partner.referralCode,
-      name: partner.name,
     },
   });
 }

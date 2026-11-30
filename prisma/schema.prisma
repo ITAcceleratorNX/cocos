@@ -79,7 +79,7 @@ model Partner {
   tiktok           String?
   bio              String?
   photoUrl         String?
-  status           PartnerStatus @default(APPROVED)
+  status           PartnerStatus @default(PENDING)
   commissionRate   Decimal       @default(15) @db.Decimal(5, 2)
   bonusBalance     Int           @default(0)
   iin              String?

@@ -14,6 +14,7 @@ export default async function CabinetPage() {
   if (!session) redirect("/cabinet/login");
 
   const partner = session.partner;
+  if (partner.status !== "APPROVED") redirect("/cabinet/login");
   const appUrl = getAppUrl();
 
   const [stats, products, bonuses, byProduct] = await Promise.all([

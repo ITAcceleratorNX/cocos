@@ -33,6 +33,7 @@ export default function CabinetLoginPage() {
         const map: Record<string, string> = {
           not_found: "Аккаунт не найден",
           blocked: "Аккаунт заблокирован",
+          pending: "Аккаунт на проверке — дождитесь одобрения администратора",
           no_password: "Пароль не задан — восстановите через «Забыли пароль?»",
           invalid_credentials: "Неверный пароль",
         };

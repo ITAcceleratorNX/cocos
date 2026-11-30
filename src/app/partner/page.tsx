@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PhoneInput } from "@/components/PhoneInput";
 
 export default function PartnerApplyPage() {
-  const router = useRouter();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -20,6 +18,7 @@ export default function PartnerApplyPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ referralCode: string } | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,8 +57,7 @@ export default function PartnerApplyPage() {
         };
         throw new Error(map[data.error] || data.error || "Ошибка");
       }
-      router.push("/cabinet");
-      router.refresh();
+      setDone({ referralCode: data.partner.referralCode });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка");
     } finally {
@@ -82,8 +80,8 @@ export default function PartnerApplyPage() {
           <div className="apply-steps">
             {[
               ["1", "Регистрация", "Имя, телефон, email и пароль"],
-              ["2", "Ссылки", "Скопируйте ссылку на любой товар"],
-              ["3", "Трафик", "Друг открыл товар → перешёл в Kaspi"],
+              ["2", "Одобрение", "Админ проверяет заявку"],
+              ["3", "Ссылки", "После одобрения — кабинет и ссылки"],
               ["4", "Бонусы", "Админ начисляет по результатам"],
             ].map(([n, t, d]) => (
               <div key={n} className="apply-step">
@@ -98,124 +96,143 @@ export default function PartnerApplyPage() {
         </section>
 
         <section>
-          <form onSubmit={onSubmit} className="panel form-stack">
-            <div>
-              <h2 className="panel-title">Регистрация клиента</h2>
-              <p className="panel-subtitle">Сразу задайте пароль — им будете входить в кабинет</p>
+          {done ? (
+            <div className="panel form-stack">
+              <p className="eyebrow">Заявка отправлена</p>
+              <h2 className="panel-title">Ожидайте одобрения</h2>
+              <p className="panel-subtitle">
+                Ваш реферальный ID: <code>{done.referralCode}</code>
+              </p>
+              <p className="muted" style={{ margin: 0 }}>
+                Администратор проверит аккаунт. После одобрения войдите тем же телефоном/email и
+                паролем.
+              </p>
+              <Link href="/cabinet/login" className="btn btn-primary btn-block">
+                К входу
+              </Link>
             </div>
+          ) : (
+            <form onSubmit={onSubmit} className="panel form-stack">
+              <div>
+                <h2 className="panel-title">Регистрация клиента</h2>
+                <p className="panel-subtitle">
+                  После регистрации аккаунт должен одобрить администратор
+                </p>
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="name">Ваше имя</label>
-              <input
-                id="name"
-                className="input"
-                required
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="name">Ваше имя</label>
+                <input
+                  id="name"
+                  className="input"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="phone">Телефон</label>
-              <PhoneInput
-                id="phone"
-                required
-                placeholder="+77001234567"
-                value={form.phone}
-                onChange={(phone) => setForm((f) => ({ ...f, phone }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="phone">Телефон</label>
+                <PhoneInput
+                  id="phone"
+                  required
+                  placeholder="+77001234567"
+                  value={form.phone}
+                  onChange={(phone) => setForm((f) => ({ ...f, phone }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                className="input"
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email"
+                  className="input"
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="password">Пароль</label>
-              <input
-                id="password"
-                className="input"
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="password">Пароль</label>
+                <input
+                  id="password"
+                  className="input"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={form.password}
+                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="password2">Пароль ещё раз</label>
-              <input
-                id="password2"
-                className="input"
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.password2}
-                onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="password2">Пароль ещё раз</label>
+                <input
+                  id="password2"
+                  className="input"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={form.password2}
+                  onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="city">Город</label>
-              <input
-                id="city"
-                className="input"
-                value={form.city}
-                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="city">Город</label>
+                <input
+                  id="city"
+                  className="input"
+                  value={form.city}
+                  onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                />
+              </div>
 
-            <div className="form-field">
-              <label htmlFor="nick">Ник (необязательно)</label>
-              <input
-                id="nick"
-                className="input"
-                placeholder="латиницей"
-                value={form.nick}
-                onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
-              />
-            </div>
+              <div className="form-field">
+                <label htmlFor="nick">Ник (необязательно)</label>
+                <input
+                  id="nick"
+                  className="input"
+                  placeholder="латиницей"
+                  value={form.nick}
+                  onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
+                />
+              </div>
 
-            <label className="form-checkbox">
-              <input
-                type="checkbox"
-                checked={form.consent}
-                onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
-                required
-              />
-              <span>
-                Согласен с{" "}
-                <Link href="/offer" target="_blank">
-                  офертой
-                </Link>{" "}
-                и{" "}
-                <Link href="/privacy" target="_blank">
-                  политикой
-                </Link>
-              </span>
-            </label>
+              <label className="form-checkbox">
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
+                  required
+                />
+                <span>
+                  Согласен с{" "}
+                  <Link href="/offer" target="_blank">
+                    офертой
+                  </Link>{" "}
+                  и{" "}
+                  <Link href="/privacy" target="_blank">
+                    политикой
+                  </Link>
+                </span>
+              </label>
 
-            {error && <p className="form-error">{error}</p>}
+              {error && <p className="form-error">{error}</p>}
 
-            <button type="submit" className="btn btn-primary btn-block" disabled={loading || !form.consent}>
-              {loading ? "Создаём аккаунт…" : "Зарегистрироваться"}
-            </button>
+              <button type="submit" className="btn btn-primary btn-block" disabled={loading || !form.consent}>
+                {loading ? "Отправляем…" : "Отправить заявку"}
+              </button>
 
-            <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
-              Уже есть аккаунт? <Link href="/cabinet/login">Войти</Link>
-            </p>
-          </form>
+              <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
+                Уже есть аккаунт? <Link href="/cabinet/login">Войти</Link>
+              </p>
+            </form>
+          )}
         </section>
       </main>
     </>
