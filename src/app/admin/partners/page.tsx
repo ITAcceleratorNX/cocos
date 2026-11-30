@@ -6,7 +6,7 @@ import { PartnerStatusButtons } from "./PartnerStatusButtons";
 import { PartnerRateInput } from "./PartnerRateInput";
 
 export default async function AdminPartnersPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
 
   const partners = await prisma.partner.findMany({
     orderBy: { createdAt: "desc" },

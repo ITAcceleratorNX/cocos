@@ -31,14 +31,14 @@ export default function CabinetLoginPage() {
       const data = await res.json();
       if (!res.ok) {
         const map: Record<string, string> = {
-          not_found: "Клиент не найден",
+          not_found: "Аккаунт не найден",
           blocked: "Аккаунт заблокирован",
           no_password: "Пароль не задан — восстановите через «Забыли пароль?»",
           invalid_credentials: "Неверный пароль",
         };
         throw new Error(map[data.error] || "Ошибка входа");
       }
-      router.push("/cabinet");
+      router.push(data.role === "admin" ? "/admin" : "/cabinet");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка");
@@ -54,9 +54,9 @@ export default function CabinetLoginPage() {
         <div className="container-narrow">
           <div className="panel form-stack">
             <div>
-              <p className="eyebrow">Кабинет клиента</p>
+              <p className="eyebrow">CoCo’s</p>
               <h1 className="panel-title">Вход</h1>
-              <p className="panel-subtitle">Войдите по телефону или email и паролю</p>
+              <p className="panel-subtitle">Телефон или email и пароль</p>
             </div>
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

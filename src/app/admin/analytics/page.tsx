@@ -9,7 +9,7 @@ export default async function AdminAnalyticsPage({
 }: {
   searchParams: Promise<{ from?: string; to?: string; partnerId?: string; productId?: string }>;
 }) {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
   const sp = await searchParams;
 
   const [clients, products, stats, top] = await Promise.all([

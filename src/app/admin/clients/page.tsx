@@ -4,7 +4,7 @@ import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminClientsPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
 
   const clients = await prisma.partner.findMany({
     orderBy: { createdAt: "desc" },

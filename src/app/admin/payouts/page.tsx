@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { PayAllButton, PayOneButton } from "./PayButtons";
 
 export default async function AdminPayoutsPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
 
   const commissions = await prisma.commission.findMany({
     where: { status: { in: ["CONFIRMED", "PAID"] } },

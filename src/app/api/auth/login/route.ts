@@ -2,13 +2,25 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/phone";
-import { createPartnerSession, hashPassword, safeEqual } from "@/lib/auth";
+import {
+  createAdminSession,
+  createPartnerSession,
+  hashPassword,
+  safeEqual,
+} from "@/lib/auth";
 
 const schema = z.object({
   phone: z.string().min(10).optional(),
   email: z.string().email().optional(),
   password: z.string().min(6).max(128),
 });
+
+function isAdminLogin(email: string | null, password: string) {
+  if (!email) return false;
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@cocos.kz").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "cocos-admin";
+  return email === adminEmail && password === adminPassword;
+}
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -21,6 +33,12 @@ export async function POST(req: Request) {
   const email = parsed.data.email?.trim().toLowerCase() || null;
   if (!phone && !email) {
     return NextResponse.json({ error: "phone_or_email_required" }, { status: 400 });
+  }
+
+  // Админ входит через тот же /api/auth/login (email + пароль из env)
+  if (isAdminLogin(email, parsed.data.password)) {
+    await createAdminSession();
+    return NextResponse.json({ ok: true, role: "admin" as const });
   }
 
   const partner = await prisma.partner.findFirst({
@@ -45,6 +63,7 @@ export async function POST(req: Request) {
 
   return NextResponse.json({
     ok: true,
+    role: "partner" as const,
     client: {
       id: partner.id,
       referralCode: partner.referralCode,

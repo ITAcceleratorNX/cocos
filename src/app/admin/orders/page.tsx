@@ -6,7 +6,7 @@ import { AttributeForm } from "./AttributeForm";
 import { OrderStatusSelect } from "./OrderStatusSelect";
 
 export default async function AdminOrdersPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
 
   const [orders, partners, products] = await Promise.all([
     prisma.kaspiOrder.findMany({

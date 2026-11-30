@@ -12,7 +12,7 @@ export default async function AdminClientCardPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ from?: string; to?: string; productId?: string }>;
 }) {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
   const { id } = await params;
   const sp = await searchParams;
 

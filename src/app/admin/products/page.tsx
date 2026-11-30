@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ProductManager } from "./ProductForm";
 
 export default async function AdminProductsPage() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
   const products = await prisma.product.findMany({ orderBy: { sortOrder: "asc" } });
 
   return (

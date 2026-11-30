@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { KaspiSyncPanel } from "./KaspiSyncPanel";
 
 export default async function AdminDashboard() {
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/cabinet/login");
 
   const [partners, pending, clicks, leads, orders, unattributed, commissions, lastSync] =
     await Promise.all([
