@@ -97,6 +97,8 @@ model Partner {
   sessions       Session[]
   referralEvents ReferralEvent[]
   bonusLedger    BonusLedger[]
+  receiptClaims  ReceiptClaim[]
+  notifications  Notification[]
 }
 
 model Product {
@@ -113,10 +115,12 @@ model Product {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  clicks         Click[]
-  leads          Lead[]
-  orderItems     KaspiOrderItem[]
-  referralEvents ReferralEvent[]
+  clicks           Click[]
+  leads            Lead[]
+  orderItems       KaspiOrderItem[]
+  referralEvents   ReferralEvent[]
+  receiptClaims    ReceiptClaim[]
+  receiptLineItems ReceiptLineItem[]
 }
 
 model ReferralEvent {
@@ -132,8 +136,9 @@ model ReferralEvent {
   ipHash    String?
   createdAt DateTime          @default(now())
 
-  partner Partner  @relation(fields: [partnerId], references: [id])
-  product Product? @relation(fields: [productId], references: [id])
+  partner       Partner        @relation(fields: [partnerId], references: [id])
+  product       Product?       @relation(fields: [productId], references: [id])
+  receiptClaims ReceiptClaim[]
 
   @@index([partnerId, type, createdAt])
   @@index([partnerId, visitorId, type])
@@ -151,7 +156,96 @@ model BonusLedger {
   idempotencyKey String?   @unique
   createdAt      DateTime  @default(now())
 
-  partner Partner @relation(fields: [partnerId], references: [id])
+  partner       Partner        @relation(fields: [partnerId], references: [id])
+  receiptClaims ReceiptClaim[]
+
+  @@index([partnerId, createdAt])
+}
+
+enum ReceiptClaimStatus {
+  UNDER_REVIEW
+  CONFIRMED
+  BONUS_PAID
+  REJECTED
+}
+
+enum ReceiptOcrStatus {
+  OK
+  PARTIAL
+  FAILED
+}
+
+model ReceiptClaim {
+  id               String             @id @default(cuid())
+  partnerId        String
+  productId        String?
+  referralEventId  String?
+  status           ReceiptClaimStatus @default(UNDER_REVIEW)
+  ocrStatus        ReceiptOcrStatus   @default(FAILED)
+  fileName         String
+  fileMime         String
+  fileSize         Int
+  filePath         String
+  fileSha256       String
+  receiptNumber    String?
+  receiptSeller    String?
+  purchasedAt      DateTime?
+  totalKzt         Int?
+  cocoTotalKzt     Int?
+  ocrRawText       String?
+  rejectReason     String?
+  bonusLedgerId    String?
+  duplicateOfId    String?
+  duplicateWarning Boolean            @default(false)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  reviewedAt       DateTime?
+  reviewedBy       String?
+
+  partner       Partner           @relation(fields: [partnerId], references: [id])
+  product       Product?          @relation(fields: [productId], references: [id])
+  referralEvent ReferralEvent?    @relation(fields: [referralEventId], references: [id])
+  bonusLedger   BonusLedger?      @relation(fields: [bonusLedgerId], references: [id])
+  duplicateOf   ReceiptClaim?     @relation("ReceiptDuplicates", fields: [duplicateOfId], references: [id])
+  duplicates    ReceiptClaim[]    @relation("ReceiptDuplicates")
+  lineItems     ReceiptLineItem[]
+  notifications Notification[]
+
+  @@index([partnerId, createdAt])
+  @@index([status, createdAt])
+  @@index([fileSha256])
+  @@index([receiptNumber])
+}
+
+model ReceiptLineItem {
+  id               String  @id @default(cuid())
+  claimId          String
+  name             String
+  quantity         Int     @default(1)
+  unitPriceKzt     Int?
+  lineTotalKzt     Int?
+  matchedProductId String?
+  includedInBonus  Boolean @default(true)
+  sortOrder        Int     @default(0)
+
+  claim           ReceiptClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  matchedProduct  Product?     @relation(fields: [matchedProductId], references: [id])
+
+  @@index([claimId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  partnerId String
+  claimId   String?
+  type      String
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  partner Partner       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  claim   ReceiptClaim? @relation(fields: [claimId], references: [id], onDelete: SetNull)
 
   @@index([partnerId, createdAt])
 }

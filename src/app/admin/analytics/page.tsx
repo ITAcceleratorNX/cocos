@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { referralStats } from "@/lib/referral";
+import { parseDateRange, referralStats } from "@/lib/referral";
+import { FilterBar } from "@/components/ui/FilterBar";
 
 export default async function AdminAnalyticsPage({
   searchParams,
@@ -11,6 +12,7 @@ export default async function AdminAnalyticsPage({
 }) {
   if (!(await getAdminSession())) redirect("/cabinet/login");
   const sp = await searchParams;
+  const createdAt = parseDateRange(sp.from, sp.to);
 
   const [clients, products, stats, top] = await Promise.all([
     prisma.partner.findMany({ orderBy: { name: "asc" } }),
@@ -25,16 +27,7 @@ export default async function AdminAnalyticsPage({
       by: ["partnerId"],
       where: {
         type: "KASPI_CLICK",
-        ...(sp.from || sp.to
-          ? {
-              createdAt: {
-                ...(sp.from ? { gte: new Date(sp.from) } : {}),
-                ...(sp.to
-                  ? { lte: new Date(new Date(sp.to).setHours(23, 59, 59, 999)) }
-                  : {}),
-              },
-            }
-          : {}),
+        ...(createdAt ? { createdAt } : {}),
         ...(sp.productId ? { productId: sp.productId } : {}),
       },
       _count: { _all: true },
@@ -53,43 +46,35 @@ export default async function AdminAnalyticsPage({
       </div>
 
       <section className="panel">
-        <form className="form-grid" method="get">
-          <div className="form-field">
-            <label htmlFor="from">С</label>
-            <input id="from" name="from" type="date" className="input" defaultValue={sp.from || ""} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="to">По</label>
-            <input id="to" name="to" type="date" className="input" defaultValue={sp.to || ""} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="partnerId">Клиент</label>
-            <select id="partnerId" name="partnerId" className="input" defaultValue={sp.partnerId || ""}>
-              <option value="">Все</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.referralCode})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-field">
-            <label htmlFor="productId">Товар</label>
-            <select id="productId" name="productId" className="input" defaultValue={sp.productId || ""}>
-              <option value="">Все</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-field" style={{ alignSelf: "end" }}>
-            <button type="submit" className="btn btn-primary">
-              Применить
-            </button>
-          </div>
-        </form>
+        <FilterBar
+          fields={[
+            { kind: "date", name: "from", label: "С", defaultValue: sp.from || "" },
+            { kind: "date", name: "to", label: "По", defaultValue: sp.to || "" },
+            {
+              kind: "select",
+              name: "partnerId",
+              label: "Клиент",
+              defaultValue: sp.partnerId || "",
+              options: [
+                { value: "", label: "Все" },
+                ...clients.map((c) => ({
+                  value: c.id,
+                  label: `${c.name} (${c.referralCode})`,
+                })),
+              ],
+            },
+            {
+              kind: "select",
+              name: "productId",
+              label: "Товар",
+              defaultValue: sp.productId || "",
+              options: [
+                { value: "", label: "Все" },
+                ...products.map((p) => ({ value: p.id, label: p.name })),
+              ],
+            },
+          ]}
+        />
       </section>
 
       <section className="stats-grid">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Select } from "@/components/ui/Select";
 
 export function AttributeForm({
   orderId,
@@ -25,21 +26,16 @@ export function AttributeForm({
 
   return (
     <div className="admin-actions">
-      <select
-        className="input"
-        style={{ padding: "0.35rem 0.5rem", minWidth: 110 }}
+      <Select
+        className="ui-select--compact"
         value={partnerId}
-        onChange={(e) => setPartnerId(e.target.value)}
-      >
-        {partners.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.nick}
-          </option>
-        ))}
-      </select>
+        options={partners.map((p) => ({ value: p.id, label: p.nick }))}
+        onChange={setPartnerId}
+      />
       <button type="button" className="btn btn-ghost btn-xs" onClick={submit}>
         OK
       </button>
     </div>
   );
 }
+

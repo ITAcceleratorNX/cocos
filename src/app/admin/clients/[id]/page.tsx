@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { referralStats } from "@/lib/referral";
+import { parseDateRange, referralStats } from "@/lib/referral";
+import { FilterBar } from "@/components/ui/FilterBar";
 import { BonusForm } from "./BonusForm";
 
 export default async function AdminClientCardPage({
@@ -15,6 +16,7 @@ export default async function AdminClientCardPage({
   if (!(await getAdminSession())) redirect("/cabinet/login");
   const { id } = await params;
   const sp = await searchParams;
+  const createdAt = parseDateRange(sp.from, sp.to);
 
   const client = await prisma.partner.findUnique({ where: { id } });
   if (!client) notFound();
@@ -35,16 +37,7 @@ export default async function AdminClientCardPage({
     where: {
       partnerId: id,
       ...(sp.productId ? { productId: sp.productId } : {}),
-      ...(sp.from || sp.to
-        ? {
-            createdAt: {
-              ...(sp.from ? { gte: new Date(sp.from) } : {}),
-              ...(sp.to
-                ? { lte: new Date(new Date(sp.to).setHours(23, 59, 59, 999)) }
-                : {}),
-            },
-          }
-        : {}),
+      ...(createdAt ? { createdAt } : {}),
     },
     include: { product: true },
     orderBy: { createdAt: "desc" },
@@ -78,32 +71,22 @@ export default async function AdminClientCardPage({
 
       <section className="panel">
         <h2 className="section-title">Фильтры</h2>
-        <form className="form-grid" method="get">
-          <div className="form-field">
-            <label htmlFor="from">С</label>
-            <input id="from" name="from" type="date" className="input" defaultValue={sp.from || ""} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="to">По</label>
-            <input id="to" name="to" type="date" className="input" defaultValue={sp.to || ""} />
-          </div>
-          <div className="form-field">
-            <label htmlFor="productId">Товар</label>
-            <select id="productId" name="productId" className="input" defaultValue={sp.productId || ""}>
-              <option value="">Все</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-field" style={{ alignSelf: "end" }}>
-            <button type="submit" className="btn btn-primary">
-              Применить
-            </button>
-          </div>
-        </form>
+        <FilterBar
+          fields={[
+            { kind: "date", name: "from", label: "С", defaultValue: sp.from || "" },
+            { kind: "date", name: "to", label: "По", defaultValue: sp.to || "" },
+            {
+              kind: "select",
+              name: "productId",
+              label: "Товар",
+              defaultValue: sp.productId || "",
+              options: [
+                { value: "", label: "Все" },
+                ...products.map((p) => ({ value: p.id, label: p.name })),
+              ],
+            },
+          ]}
+        />
       </section>
 
       <section className="stats-grid">

@@ -8,6 +8,7 @@ import { referralStats } from "@/lib/referral";
 import { CabinetActions } from "./CabinetActions";
 import { ProfileForm } from "./ProfileForm";
 import { CopyLinkButton } from "./CopyLinkButton";
+import { ReceiptPanel } from "./ReceiptPanel";
 
 export default async function CabinetPage() {
   const session = await getPartnerSession();
@@ -17,7 +18,7 @@ export default async function CabinetPage() {
   if (partner.status !== "APPROVED") redirect("/cabinet/login");
   const appUrl = getAppUrl();
 
-  const [stats, products, bonuses, byProduct] = await Promise.all([
+  const [stats, products, bonuses, byProduct, kaspiEvents, notifications] = await Promise.all([
     referralStats({ partnerId: partner.id }),
     prisma.product.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     prisma.bonusLedger.findMany({
@@ -30,7 +31,23 @@ export default async function CabinetPage() {
       where: { partnerId: partner.id },
       _count: { _all: true },
     }),
+    prisma.referralEvent.findMany({
+      where: { partnerId: partner.id, type: "KASPI_CLICK" },
+      include: { product: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
+    prisma.notification.findMany({
+      where: { partnerId: partner.id },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    }),
   ]);
+
+  const eventOpts = kaspiEvents.map((e) => ({
+    id: e.id,
+    label: `${e.createdAt.toLocaleString("ru-KZ")}${e.product ? ` · ${e.product.name}` : ""}`,
+  }));
 
   return (
     <>
@@ -100,6 +117,24 @@ export default async function CabinetPage() {
             })}
           </div>
         </section>
+
+        <ReceiptPanel products={products.map((p) => ({ id: p.id, name: p.name }))} events={eventOpts} />
+
+        {notifications.length > 0 && (
+          <section className="panel">
+            <h2 className="section-title">Уведомления</h2>
+            <ul className="muted" style={{ margin: 0, paddingLeft: "1.1rem" }}>
+              {notifications.map((n) => (
+                <li key={n.id} style={{ marginBottom: "0.45rem" }}>
+                  <strong style={{ color: "var(--text)" }}>{n.title}</strong> — {n.body}
+                  <span style={{ display: "block", fontSize: "0.8rem" }}>
+                    {n.createdAt.toLocaleString("ru-KZ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="panel">
           <h2 className="section-title">По товарам</h2>

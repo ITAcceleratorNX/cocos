@@ -5,7 +5,7 @@ import { normalizePhone } from "./phone";
 import { attributeOrderByPhone } from "./attribution";
 import { upsertCommissionForAttribution } from "./commission";
 
-export function mapKaspiStatus(raw: string): KaspiOrderStatus {
+function mapKaspiStatus(raw: string): KaspiOrderStatus {
   const s = raw.toUpperCase();
   if (s.includes("COMPLETED") || s === "ARCHIVE") return "COMPLETED";
   if (s.includes("CANCEL")) return "CANCELLED";
@@ -33,7 +33,7 @@ async function matchProductId(entry: NonNullable<KaspiOrderDto["entries"]>[numbe
   return null;
 }
 
-export async function upsertKaspiOrderFromDto(dto: KaspiOrderDto) {
+async function upsertKaspiOrderFromDto(dto: KaspiOrderDto) {
   const status = mapKaspiStatus(dto.status);
   const phone = dto.customer?.cellPhone
     ? normalizePhone(dto.customer.cellPhone) || dto.customer.cellPhone.replace(/\D/g, "")

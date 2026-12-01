@@ -96,145 +96,176 @@ export default function PartnerApplyPage() {
         </section>
 
         <section>
-          {done ? (
-            <div className="panel form-stack">
-              <p className="eyebrow">Заявка отправлена</p>
-              <h2 className="panel-title">Ожидайте одобрения</h2>
+          <form
+            onSubmit={onSubmit}
+            className="panel form-stack"
+            aria-hidden={done ? true : undefined}
+            style={done ? { pointerEvents: "none", userSelect: "none" } : undefined}
+          >
+            <div>
+              <h2 className="panel-title">Регистрация клиента</h2>
               <p className="panel-subtitle">
-                Ваш реферальный ID: <code>{done.referralCode}</code>
+                После регистрации аккаунт должен одобрить администратор
               </p>
-              <p className="muted" style={{ margin: 0 }}>
-                Администратор проверит аккаунт. После одобрения войдите тем же телефоном/email и
-                паролем.
-              </p>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="name">Ваше имя</label>
+              <input
+                id="name"
+                className="input"
+                required
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="phone">Телефон</label>
+              <PhoneInput
+                id="phone"
+                required
+                placeholder="+77001234567"
+                value={form.phone}
+                onChange={(phone) => setForm((f) => ({ ...f, phone }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                className="input"
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="password">Пароль</label>
+              <input
+                id="password"
+                className="input"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="password2">Пароль ещё раз</label>
+              <input
+                id="password2"
+                className="input"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={form.password2}
+                onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="city">Город</label>
+              <input
+                id="city"
+                className="input"
+                value={form.city}
+                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="nick">Ник (необязательно)</label>
+              <input
+                id="nick"
+                className="input"
+                placeholder="латиницей"
+                value={form.nick}
+                onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
+                disabled={Boolean(done)}
+              />
+            </div>
+
+            <label className="form-checkbox">
+              <input
+                type="checkbox"
+                checked={form.consent}
+                onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
+                required
+                disabled={Boolean(done)}
+              />
+              <span>
+                Согласен с{" "}
+                <Link href="/offer" target="_blank">
+                  офертой
+                </Link>{" "}
+                и{" "}
+                <Link href="/privacy" target="_blank">
+                  политикой
+                </Link>
+              </span>
+            </label>
+
+            {error && <p className="form-error">{error}</p>}
+
+            <button
+              type="submit"
+              className="btn btn-primary btn-block"
+              disabled={loading || !form.consent || Boolean(done)}
+            >
+              {loading ? "Отправляем…" : "Отправить заявку"}
+            </button>
+
+            <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
+              Уже есть аккаунт? <Link href="/cabinet/login">Войти</Link>
+            </p>
+          </form>
+        </section>
+      </main>
+
+      {done && (
+        <div className="modal-backdrop" role="presentation">
+          <div
+            className="modal-card form-stack"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="apply-success-title"
+          >
+            <p className="eyebrow">Заявка отправлена</p>
+            <h2 id="apply-success-title" className="panel-title">
+              Ожидайте одобрения
+            </h2>
+            <p className="panel-subtitle" style={{ marginBottom: 0 }}>
+              Ваш реферальный ID: <code>{done.referralCode}</code>
+            </p>
+            <p className="muted" style={{ margin: 0 }}>
+              Администратор проверит аккаунт. После одобрения войдите тем же телефоном/email и
+              паролем.
+            </p>
+            <div className="form-stack" style={{ gap: "0.65rem", marginTop: "0.35rem" }}>
               <Link href="/cabinet/login" className="btn btn-primary btn-block">
                 К входу
               </Link>
+              <Link href="/" className="btn btn-ghost btn-block">
+                На сайт
+              </Link>
             </div>
-          ) : (
-            <form onSubmit={onSubmit} className="panel form-stack">
-              <div>
-                <h2 className="panel-title">Регистрация клиента</h2>
-                <p className="panel-subtitle">
-                  После регистрации аккаунт должен одобрить администратор
-                </p>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="name">Ваше имя</label>
-                <input
-                  id="name"
-                  className="input"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="phone">Телефон</label>
-                <PhoneInput
-                  id="phone"
-                  required
-                  placeholder="+77001234567"
-                  value={form.phone}
-                  onChange={(phone) => setForm((f) => ({ ...f, phone }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  className="input"
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="password">Пароль</label>
-                <input
-                  id="password"
-                  className="input"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="password2">Пароль ещё раз</label>
-                <input
-                  id="password2"
-                  className="input"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={form.password2}
-                  onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="city">Город</label>
-                <input
-                  id="city"
-                  className="input"
-                  value={form.city}
-                  onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="nick">Ник (необязательно)</label>
-                <input
-                  id="nick"
-                  className="input"
-                  placeholder="латиницей"
-                  value={form.nick}
-                  onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
-                />
-              </div>
-
-              <label className="form-checkbox">
-                <input
-                  type="checkbox"
-                  checked={form.consent}
-                  onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
-                  required
-                />
-                <span>
-                  Согласен с{" "}
-                  <Link href="/offer" target="_blank">
-                    офертой
-                  </Link>{" "}
-                  и{" "}
-                  <Link href="/privacy" target="_blank">
-                    политикой
-                  </Link>
-                </span>
-              </label>
-
-              {error && <p className="form-error">{error}</p>}
-
-              <button type="submit" className="btn btn-primary btn-block" disabled={loading || !form.consent}>
-                {loading ? "Отправляем…" : "Отправить заявку"}
-              </button>
-
-              <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
-                Уже есть аккаунт? <Link href="/cabinet/login">Войти</Link>
-              </p>
-            </form>
-          )}
-        </section>
-      </main>
+          </div>
+        </div>
+      )}
     </>
   );
 }

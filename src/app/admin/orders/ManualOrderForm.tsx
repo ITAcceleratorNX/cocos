@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PhoneInput } from "@/components/PhoneInput";
+import { Select } from "@/components/ui/Select";
+
 
 export function ManualOrderForm({
   products,
@@ -94,39 +96,27 @@ export function ManualOrderForm({
         </div>
         <div className="form-field">
           <label htmlFor="status">Статус</label>
-          <select
+          <Select
             id="status"
-            className="input"
             value={form.status}
-            onChange={(e) => setForm({ ...form, status: e.target.value })}
-          >
-            {[
+            options={[
               "COMPLETED",
               "ACCEPTED_BY_MERCHANT",
               "APPROVED_BY_BANK",
               "CANCELLED",
               "RETURNED",
-            ].map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            ].map((s) => ({ value: s, label: s }))}
+            onChange={(status) => setForm({ ...form, status })}
+          />
         </div>
         <div className="form-field">
           <label htmlFor="productSlug">Товар</label>
-          <select
+          <Select
             id="productSlug"
-            className="input"
             value={form.productSlug}
-            onChange={(e) => setForm({ ...form, productSlug: e.target.value })}
-          >
-            {products.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            options={products.map((p) => ({ value: p.slug, label: p.name }))}
+            onChange={(productSlug) => setForm({ ...form, productSlug })}
+          />
         </div>
       </div>
       <label className="form-checkbox">

@@ -7,7 +7,7 @@ import { KaspiSyncPanel } from "./KaspiSyncPanel";
 export default async function AdminDashboard() {
   if (!(await getAdminSession())) redirect("/cabinet/login");
 
-  const [partners, pending, clicks, leads, orders, unattributed, commissions, lastSync] =
+  const [partners, pending, clicks, leads, orders, unattributed, toPay, lastSync] =
     await Promise.all([
       prisma.partner.count(),
       prisma.partner.count({ where: { status: "PENDING" } }),
@@ -15,9 +15,9 @@ export default async function AdminDashboard() {
       prisma.lead.count(),
       prisma.kaspiOrder.count(),
       prisma.kaspiOrder.count({ where: { attribution: null } }),
-      prisma.commission.aggregate({
-        where: { status: "CONFIRMED" },
-        _sum: { amountKzt: true },
+      prisma.partner.aggregate({
+        where: { status: "APPROVED", bonusBalance: { gt: 0 } },
+        _sum: { bonusBalance: true },
       }),
       prisma.setting.findUnique({ where: { key: "kaspi_last_sync_at" } }),
     ]);
@@ -29,7 +29,7 @@ export default async function AdminDashboard() {
     ["Лиды", leads, "/admin"],
     ["Заказы", orders, "/admin/orders"],
     ["Без партнёра", unattributed, "/admin/orders"],
-    ["К выплате ₸", commissions._sum.amountKzt || 0, "/admin/payouts"],
+    ["К выплате ₸", toPay._sum.bonusBalance || 0, "/admin/payouts"],
   ] as const;
 
   return (

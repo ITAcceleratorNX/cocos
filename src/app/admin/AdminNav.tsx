@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/products", label: "Каталог" },
   { href: "/admin/partners", label: "Партнёры" },
   { href: "/admin/orders", label: "Заказы" },
+  { href: "/admin/receipts", label: "Чеки" },
   { href: "/admin/payouts", label: "Выплаты" },
 ];
 

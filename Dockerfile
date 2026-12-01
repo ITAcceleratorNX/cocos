@@ -14,7 +14,13 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
+# OCR: Tesseract (rus+eng) + Poppler (pdftoppm for scanned PDFs)
+RUN apk add --no-cache \
+      tesseract-ocr \
+      tesseract-ocr-data-rus \
+      tesseract-ocr-data-eng \
+      poppler-utils \
+    && addgroup -S nodejs && adduser -S nextjs -G nodejs
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
@@ -24,6 +30,11 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/next.config.ts ./next.config.ts
 
+# Private receipt files (mounted as volume in compose)
+RUN mkdir -p /app/data/receipts && chown -R nextjs:nodejs /app/data
+ENV RECEIPTS_DIR=/app/data/receipts
+
 USER nextjs
 EXPOSE 3000
 CMD ["sh", "-c", "npx prisma migrate deploy && node_modules/.bin/next start -H 0.0.0.0 -p 3000"]
+

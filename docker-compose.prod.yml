@@ -24,8 +24,12 @@ services:
       - .env.production
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cocos}:${POSTGRES_PASSWORD:-cocos}@db:5432/${POSTGRES_DB:-cocos_partner}?schema=public
+      RECEIPTS_DIR: /app/data/receipts
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - cocos_receipts:/app/data/receipts
+
 
   nginx:
     image: nginx:1.27-alpine
@@ -42,3 +46,4 @@ services:
 
 volumes:
   cocos_pg_prod:
+  cocos_receipts:

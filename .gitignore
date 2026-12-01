@@ -45,3 +45,7 @@ deploy/certs/*.pem
 next-env.d.ts
 
 /src/generated/prisma
+
+# private receipt uploads (local / volume)
+/data/receipts
+

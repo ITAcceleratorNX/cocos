@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Select } from "@/components/ui/Select";
 
 const STATUSES = [
   "COMPLETED",
@@ -30,17 +31,11 @@ export function OrderStatusSelect({
   }
 
   return (
-    <select
-      className="input"
-      style={{ padding: "0.3rem 0.4rem", minWidth: 140 }}
+    <Select
+      className="ui-select--compact"
       value={status}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {STATUSES.map((s) => (
-        <option key={s} value={s}>
-          {s}
-        </option>
-      ))}
-    </select>
+      options={STATUSES.map((s) => ({ value: s, label: s }))}
+      onChange={onChange}
+    />
   );
 }

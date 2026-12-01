@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Select } from "@/components/ui/Select";
+
 
 export function BonusForm({ partnerId }: { partnerId: string }) {
   const router = useRouter();
@@ -62,16 +64,16 @@ export function BonusForm({ partnerId }: { partnerId: string }) {
         </div>
         <div className="form-field">
           <label htmlFor="kind">Тип</label>
-          <select
+          <Select
             id="kind"
-            className="input"
             value={kind}
-            onChange={(e) => setKind(e.target.value as typeof kind)}
-          >
-            <option value="CREDIT">Начисление</option>
-            <option value="PAYOUT">Выплата (списать)</option>
-            <option value="CORRECTION">Корректировка (+)</option>
-          </select>
+            options={[
+              { value: "CREDIT", label: "Начисление" },
+              { value: "PAYOUT", label: "Выплата (списать)" },
+              { value: "CORRECTION", label: "Корректировка (+)" },
+            ]}
+            onChange={(v) => setKind(v as typeof kind)}
+          />
         </div>
       </div>
       <div className="form-field">

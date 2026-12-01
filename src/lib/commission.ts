@@ -1,12 +1,12 @@
 import { CommissionStatus, KaspiOrderStatus, Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 
-export function calcCommissionAmount(orderTotal: number, rate: number | Prisma.Decimal) {
+function calcCommissionAmount(orderTotal: number, rate: number | Prisma.Decimal) {
   const r = typeof rate === "number" ? rate : Number(rate);
   return Math.round((orderTotal * r) / 100);
 }
 
-export function commissionStatusFromOrder(status: KaspiOrderStatus): CommissionStatus {
+function commissionStatusFromOrder(status: KaspiOrderStatus): CommissionStatus {
   if (status === "COMPLETED") return "CONFIRMED";
   if (status === "CANCELLED" || status === "RETURNED") return "CANCELLED";
   return "PENDING";
