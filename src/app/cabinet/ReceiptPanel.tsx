@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CLAIM_STATUS_RU, OCR_STATUS_RU } from "@/lib/receipts/labels";
 import { receiptErrorMessage } from "@/lib/receipts/errors";
 import { Select } from "@/components/ui/Select";
+
+const ACCEPT = new Set(["application/pdf", "image/jpeg", "image/jpg", "image/png"]);
+const ACCEPT_ATTR = "application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png";
+
+function pickReceiptFile(list: FileList | File[] | null): File | null {
+  const file = list?.[0] || null;
+  if (!file) return null;
+  const type = (file.type || "").toLowerCase();
+  const byExt = /\.(pdf|jpe?g|png)$/i.test(file.name);
+  if (!ACCEPT.has(type) && !byExt) return null;
+  return file;
+}
+
 
 type Product = { id: string; name: string };
 type EventOpt = { id: string; label: string };
@@ -28,13 +41,27 @@ export function ReceiptPanel({
   products: Product[];
   events: EventOpt[];
 }) {
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [productId, setProductId] = useState(products[0]?.id || "");
   const [referralEventId, setReferralEventId] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+
+  function assignFile(next: File | null) {
+    if (!next) {
+      setFile(null);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    setFile(next);
+    setError(null);
+    setOk(null);
+  }
 
   async function load() {
     const res = await fetch("/api/receipts");
@@ -70,13 +97,25 @@ export function ReceiptPanel({
           ? "Заявка отправлена. Внимание: похожий чек уже есть в системе."
           : "Чек отправлен на проверку",
       );
-      setFile(null);
+      assignFile(null);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка");
     } finally {
       setLoading(false);
     }
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragging(false);
+    const next = pickReceiptFile(e.dataTransfer.files);
+    if (!next) {
+      setError("Допустимы только PDF, JPG, PNG");
+      return;
+    }
+    assignFile(next);
   }
 
   return (
@@ -112,19 +151,100 @@ export function ReceiptPanel({
           </div>
         </div>
         <div className="form-field">
-          <label htmlFor="receipt">Файл чека</label>
+          <span className="label" id={`${inputId}-label`}>
+            Файл чека
+          </span>
           <input
-            id="receipt"
-            className="input"
+            ref={inputRef}
+            id={inputId}
+            className="sr-only"
             type="file"
-            accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
+            accept={ACCEPT_ATTR}
+            aria-labelledby={`${inputId}-label`}
+            onChange={(e) => {
+              const next = pickReceiptFile(e.target.files);
+              if (!next && e.target.files?.length) {
+                setError("Допустимы только PDF, JPG, PNG");
+                e.target.value = "";
+                return;
+              }
+              assignFile(next);
+            }}
           />
-          {file && (
-            <p className="muted" style={{ margin: "0.35rem 0 0", fontSize: "0.85rem" }}>
-              Выбрано: {file.name} ({Math.round(file.size / 1024)} КБ)
-            </p>
-          )}
+          <div
+            className={`dropzone ${dragging ? "is-dragging" : ""} ${file ? "has-file" : ""}`}
+            role="button"
+            tabIndex={0}
+            aria-describedby={`${inputId}-hint`}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                inputRef.current?.click();
+              }
+            }}
+            onDragEnter={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setDragging(true);
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setDragging(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                setDragging(false);
+              }
+            }}
+            onDrop={onDrop}
+          >
+            <div className="dropzone__icon" aria-hidden>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 16V7m0 0 3.5 3.5M12 7 8.5 10.5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M5 16.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+            {file ? (
+              <>
+                <p className="dropzone__title">{file.name}</p>
+                <p id={`${inputId}-hint`} className="dropzone__hint">
+                  {Math.round(file.size / 1024)} КБ · нажмите или перетащите, чтобы заменить
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    assignFile(null);
+                  }}
+                >
+                  Убрать файл
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="dropzone__title">Перетащите чек сюда</p>
+                <p id={`${inputId}-hint`} className="dropzone__hint">
+                  или нажмите, чтобы выбрать PDF / JPG / PNG
+                </p>
+              </>
+            )}
+          </div>
         </div>
         {error && <p className="form-error">{error}</p>}
         {ok && <p className="form-ok">{ok}</p>}
