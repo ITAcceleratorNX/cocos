@@ -27,9 +27,13 @@ export const metadata: Metadata = {
   description:
     "Премиальные прокладки и послеродовые наборы CoCo’s. Партнёрские ссылки и покупки через Kaspi.",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
     shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
     title: "CoCo’s — партнёрская программа",

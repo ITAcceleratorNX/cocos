@@ -216,6 +216,7 @@ select {
 .brand-logo__mark {
   display: inline-grid;
   place-items: center;
+  flex: 0 0 32px;
   width: 32px;
   height: 32px;
   border-radius: 50%;
