@@ -1599,6 +1599,28 @@ textarea {
   color: var(--text-muted);
 }
 
+.payout-breakdown {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.payout-breakdown__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+
+.payout-breakdown__row a {
+  color: var(--brand-gold-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (max-width: 760px) {
   .admin-navbar__inner {
     flex-wrap: wrap;

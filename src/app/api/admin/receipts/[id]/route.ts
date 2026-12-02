@@ -46,7 +46,13 @@ export async function PATCH(
     return NextResponse.json({ error: "validation" }, { status: 400 });
   }
 
-  const claim = await prisma.receiptClaim.findUnique({ where: { id } });
+  const claim = await prisma.receiptClaim.findUnique({
+    where: { id },
+    include: {
+      lineItems: true,
+      product: { select: { id: true, name: true } },
+    },
+  });
   if (!claim) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const admin = process.env.ADMIN_EMAIL || "admin";
@@ -216,13 +222,14 @@ export async function PATCH(
       return NextResponse.json({ error: "invalid_bonus" }, { status: 400 });
     }
 
+    const productName = claim.product?.name || "товар не указан";
     let result: Awaited<ReturnType<typeof applyBonus>>;
     try {
       result = await applyBonus({
         partnerId: claim.partnerId,
         amountKzt: amount,
         kind: "CREDIT",
-        comment: `Бонус по чеку ${id.slice(0, 8)} (CoCo’s ${base} ₸)`,
+        comment: `Бонус по чеку · ${productName} · ${amount.toLocaleString("ru-KZ")} ₸ (база CoCo’s ${base} ₸)`,
         adminActor: admin,
         idempotencyKey: `receipt:${id}`,
       });

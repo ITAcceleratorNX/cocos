@@ -11,7 +11,24 @@ export default async function AdminPayoutsPage() {
     prisma.partner.findMany({
       where: { status: "APPROVED", bonusBalance: { gt: 0 } },
       orderBy: { bonusBalance: "desc" },
+      include: {
+        receiptClaims: {
+          where: { status: "BONUS_PAID", bonusLedgerId: { not: null } },
+          include: {
+            product: { select: { name: true } },
+            bonusLedger: { select: { amountKzt: true, createdAt: true, comment: true } },
+          },
+          orderBy: { reviewedAt: "desc" },
+          take: 20,
+        },
+        bonusLedger: {
+          where: { kind: "CREDIT" },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        },
+      },
     }),
+
     prisma.bonusLedger.findMany({
       where: { kind: "PAYOUT" },
       include: { partner: { select: { id: true, name: true, referralCode: true } } },
@@ -29,7 +46,7 @@ export default async function AdminPayoutsPage() {
           <h1 className="page-title">Выплаты</h1>
           <p className="muted" style={{ margin: 0 }}>
             К выплате по бонусам: <strong>{total.toLocaleString("ru-KZ")} ₸</strong>
-            <span> · без Kaspi API — баланс после чеков и ручных начислений</span>
+            <span> · по чекам и ручным начислениям</span>
           </p>
         </div>
         <div className="admin-actions">
@@ -51,43 +68,92 @@ export default async function AdminPayoutsPage() {
               <thead>
                 <tr>
                   <th>Партнёр</th>
-                  <th>Телефон</th>
-                  <th>ИИН</th>
+                  <th>За что начислено</th>
                   <th>Реквизиты</th>
                   <th>Баланс ₸</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
-                {toPay.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <Link href={`/admin/clients/${p.id}`}>
-                        <strong>{p.name}</strong>
-                      </Link>
-                      <div className="muted" style={{ fontSize: "0.8rem" }}>
-                        <code>{p.referralCode}</code>
-                      </div>
-                    </td>
-                    <td>{p.phone}</td>
-                    <td>{p.iin || "—"}</td>
-                    <td style={{ maxWidth: 220 }}>
-                      <span className="muted" style={{ fontSize: "0.85rem" }}>
-                        {p.payoutRequisites || "—"}
-                      </span>
-                    </td>
-                    <td>
-                      <strong>{p.bonusBalance.toLocaleString("ru-KZ")}</strong>
-                    </td>
-                    <td>
-                      <PayPartnerButton
-                        partnerId={p.id}
-                        amountKzt={p.bonusBalance}
-                        partnerName={p.name}
-                      />
-                    </td>
-                  </tr>
-                ))}
+                {toPay.map((p) => {
+                  const receiptLines = p.receiptClaims.map((c) => ({
+                    key: c.id,
+                    product: c.product?.name || "Товар не указан",
+                    amount: c.bonusLedger?.amountKzt ?? 0,
+                    when: c.bonusLedger?.createdAt || c.reviewedAt || c.createdAt,
+                    href: `/admin/receipts/${c.id}`,
+                  }));
+                  const receiptLedgerIds = new Set(
+                    p.receiptClaims.map((c) => c.bonusLedgerId).filter(Boolean),
+                  );
+                  const manualLines = p.bonusLedger
+                    .filter((b) => !receiptLedgerIds.has(b.id))
+                    .map((b) => ({
+                      key: b.id,
+                      product: b.comment || "Ручное начисление",
+                      amount: b.amountKzt,
+                      when: b.createdAt,
+                      href: `/admin/clients/${p.id}` as string | null,
+                    }));
+                  const lines = [...receiptLines, ...manualLines].sort(
+                    (a, b) => b.when.getTime() - a.when.getTime(),
+                  );
+
+                  return (
+                    <tr key={p.id}>
+                      <td>
+                        <Link href={`/admin/clients/${p.id}`}>
+                          <strong>{p.name}</strong>
+                        </Link>
+                        <div className="muted" style={{ fontSize: "0.8rem" }}>
+                          <code>{p.referralCode}</code>
+                        </div>
+                        <div className="muted" style={{ fontSize: "0.8rem" }}>
+                          {p.phone}
+                          {p.iin ? ` · ИИН ${p.iin}` : ""}
+                        </div>
+                      </td>
+                      <td style={{ minWidth: 220 }}>
+                        {lines.length === 0 ? (
+                          <span className="muted">Нет детализации</span>
+                        ) : (
+                          <ul className="payout-breakdown">
+                            {lines.map((l) => (
+                              <li key={l.key}>
+                                <div className="payout-breakdown__row">
+                                  {l.href ? (
+                                    <Link href={l.href}>{l.product}</Link>
+                                  ) : (
+                                    <span>{l.product}</span>
+                                  )}
+                                  <strong>+{l.amount.toLocaleString("ru-KZ")} ₸</strong>
+                                </div>
+                                <div className="muted" style={{ fontSize: "0.75rem" }}>
+                                  {l.when.toLocaleString("ru-KZ")}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                      <td style={{ maxWidth: 200 }}>
+                        <span className="muted" style={{ fontSize: "0.85rem" }}>
+                          {p.payoutRequisites || "—"}
+                        </span>
+                      </td>
+                      <td>
+                        <strong>{p.bonusBalance.toLocaleString("ru-KZ")}</strong>
+                      </td>
+                      <td>
+                        <PayPartnerButton
+                          partnerId={p.id}
+                          amountKzt={p.bonusBalance}
+                          partnerName={p.name}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
