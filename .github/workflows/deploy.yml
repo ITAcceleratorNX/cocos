@@ -62,7 +62,8 @@ jobs:
               exit 1
             fi
 
-            # Чистим старые образы и кэш сборки старше недели
+            # Чистим старые образы и держим кэш сборки в пределах 2 ГБ:
+            # фильтр "старше недели" не срабатывал, и за 5 дней кэш вырос до 14 ГБ
             docker image prune -f
-            docker builder prune -f --filter until=168h
+            docker builder prune -f --reserved-space 2GB
             echo "Деплой выполнен: $(git log -1 --format='%h %s')"
