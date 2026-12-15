@@ -9,7 +9,8 @@ const products = [
     sku: "162360944",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-menstrual-nye-trusiki-premium-5-sht-162360944/?c=750000000",
-    priceKzt: 2900,
+    // Прайс CoCo's, декабрь 2026 — колонка «Розница (Kaspi)»
+    priceKzt: 3500,
     imageUrl: "/landing/assets/products/panties-postpartum.jpg",
     description: "3 одноразовых трусов XL + 2 подгузника для взрослых — на схватки и первые дни.",
     sortOrder: 1,
@@ -20,6 +21,7 @@ const products = [
     sku: "163279647",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-prokladki-premium-4-sht-163279647/?c=750000000",
+    // Нет в прайсе дек.2026 — оставляем до обновления ассортимента
     priceKzt: 950,
     imageUrl: "/landing/assets/products/night-420.jpg",
     description: "Ночные прокладки 420 мм из медицинского хлопка.",
@@ -31,7 +33,7 @@ const products = [
     sku: "163279643",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-prokladki-premium-6-sht-163279643/?c=750000000",
-    priceKzt: 950,
+    priceKzt: 1480,
     imageUrl: "/landing/assets/products/night-340.jpg",
     description: "Ночные прокладки 340 мм.",
     sortOrder: 3,
@@ -42,7 +44,7 @@ const products = [
     sku: "164665176",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-prokladki-premium-8-sht-164665176/?c=750000000",
-    priceKzt: 1140,
+    priceKzt: 1480,
     imageUrl: "/landing/assets/products/day-245.jpg",
     description: "Дневные прокладки 245 мм.",
     sortOrder: 4,
@@ -53,7 +55,7 @@ const products = [
     sku: "163123169",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-prokladki-premium-8-sht-163123169/?c=750000000",
-    priceKzt: 1140,
+    priceKzt: 1480,
     imageUrl: "/landing/assets/products/day-280.jpg",
     description: "Дневные прокладки 280 мм.",
     sortOrder: 5,
@@ -64,9 +66,9 @@ const products = [
     sku: "163123808",
     kaspiUrl:
       "https://kaspi.kz/shop/p/coco-s-prokladki-ezhednevnye-premium-20-sht-163123808/?c=750000000",
-    priceKzt: 1050,
+    priceKzt: 1430,
     imageUrl: "/landing/assets/products/daily-20.jpg",
-    description: "Ежедневные прокладки, 20 шт.",
+    description: "Ежедневные прокладки 155 мм с полынью, 20 шт.",
     sortOrder: 6,
   },
 ];
