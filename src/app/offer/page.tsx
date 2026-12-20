@@ -1,24 +1,19 @@
-import { SiteHeader } from "@/components/SiteHeader";
+import { StoreHeader } from "@/components/storefront/StoreHeader";
+import { StoreFooter } from "@/components/storefront/StoreFooter";
+import "@/app/storefront.css";
 
 export default function OfferPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="container page-stack" style={{ maxWidth: 720 }}>
-        <p className="eyebrow">Документы</p>
-        <h1 className="page-title">Оферта партнёрской программы</h1>
-        <div className="panel">
-          <p className="muted" style={{ marginTop: 0 }}>
-            Черновик. Финальный текст готовит юрист / заказчик.
-          </p>
-          <ul style={{ margin: 0, paddingLeft: "1.1rem", color: "var(--text-muted)" }}>
-            <li>Партнёр получает персональную ссылку после одобрения.</li>
-            <li>Комиссия — только по заказам со статусом «Выдан» (COMPLETED).</li>
-            <li>При отмене/возврате комиссия аннулируется.</li>
-            <li>Выплаты вручную по Excel (автовыплаты не входят в MVP).</li>
-          </ul>
-        </div>
+    <div className="storefront">
+      <StoreHeader />
+      <main className="sf-container sf-section">
+        <h1 className="sf-title">Оферта</h1>
+        <p className="sf-note">
+          Документ публичной оферты партнёрской программы CoCo’s. Полный текст доступен у администратора
+          программы.
+        </p>
       </main>
-    </>
+      <StoreFooter />
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getAppUrl } from "@/lib/settings";
 import { referralStats } from "@/lib/referral";
+import { createTranslator } from "@/lib/i18n";
 import { CabinetActions } from "./CabinetActions";
 import { ProfileForm } from "./ProfileForm";
 import { CopyLinkButton } from "./CopyLinkButton";
@@ -17,6 +18,8 @@ export default async function CabinetPage() {
   const partner = session.partner;
   if (partner.status !== "APPROVED") redirect("/cabinet/login");
   const appUrl = getAppUrl();
+  const { t, locale } = await createTranslator();
+  const dateLocale = locale === "kk" ? "kk-KZ" : "ru-KZ";
 
   const [stats, products, bonuses, byProduct, kaspiEvents, notifications] = await Promise.all([
     referralStats({ partnerId: partner.id }),
@@ -46,7 +49,7 @@ export default async function CabinetPage() {
 
   const eventOpts = kaspiEvents.map((e) => ({
     id: e.id,
-    label: `${e.createdAt.toLocaleString("ru-KZ")}${e.product ? ` · ${e.product.name}` : ""}`,
+    label: `${e.createdAt.toLocaleString(dateLocale)}${e.product ? ` · ${e.product.name}` : ""}`,
   }));
 
   return (
@@ -54,24 +57,26 @@ export default async function CabinetPage() {
       <SiteHeader />
       <main className="container page-stack">
         <section className="card partner-hero">
-          <p className="eyebrow">Кабинет клиента</p>
+          <p className="eyebrow">{t("cabinet_eyebrow")}</p>
           <h1 className="page-title" style={{ marginTop: "0.35rem" }}>
-            Привет, {partner.name}
+            {t("cabinet_hello")} {partner.name}
           </h1>
           <div className="partner-meta">
             <span className="chip">ID {partner.referralCode}</span>
-            <span className="badge badge-ok">Активен</span>
+            <span className="badge badge-ok">{t("cabinet_active")}</span>
           </div>
-          <CabinetActions link={`${appUrl}/product/${products[0]?.slug || "panties-postpartum"}?ref=${partner.referralCode}`} />
+          <CabinetActions
+            link={`${appUrl}/product/${products[0]?.slug || "panties-postpartum"}?ref=${partner.referralCode}`}
+          />
         </section>
 
         <section className="stats-grid">
           {[
-            ["Открытия ссылок", stats.opens],
-            ["Уникальные", stats.uniqueOpens],
-            ["Повторные", stats.repeatOpens],
-            ["Переходы в Kaspi", stats.kaspiClicks],
-            ["Бонусы ₸", partner.bonusBalance],
+            [t("cabinet_stat_opens"), stats.opens],
+            [t("cabinet_stat_unique"), stats.uniqueOpens],
+            [t("cabinet_stat_repeat"), stats.repeatOpens],
+            [t("cabinet_stat_kaspi"), stats.kaspiClicks],
+            [t("cabinet_stat_bonus"), partner.bonusBalance],
           ].map(([label, value]) => (
             <div key={String(label)} className="card stat-card">
               <div className="muted" style={{ fontSize: "0.8rem" }}>
@@ -83,9 +88,9 @@ export default async function CabinetPage() {
         </section>
 
         <section className="panel">
-          <h2 className="section-title">Реферальные ссылки на товары</h2>
+          <h2 className="section-title">{t("cabinet_links_title")}</h2>
           <p className="muted" style={{ marginTop: 0 }}>
-            Скопируйте ссылку и отправьте в WhatsApp / Instagram. Покупка в Kaspi не обязательна для учёта перехода.
+            {t("cabinet_links_hint")}
           </p>
           <div className="product-links">
             {products.map((p) => {
@@ -104,7 +109,7 @@ export default async function CabinetPage() {
                     <div className="link-row__meta">
                       <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{p.name}</div>
                       <div className="muted" style={{ fontSize: "0.8rem", marginTop: 2 }}>
-                        {p.priceKzt.toLocaleString("ru-KZ")} ₸
+                        {p.priceKzt.toLocaleString(dateLocale)} ₸
                       </div>
                       <code className="break-all" style={{ fontSize: "0.75rem" }}>
                         {url}
@@ -122,13 +127,13 @@ export default async function CabinetPage() {
 
         {notifications.length > 0 && (
           <section className="panel">
-            <h2 className="section-title">Уведомления</h2>
+            <h2 className="section-title">{t("cabinet_notifications")}</h2>
             <ul className="muted" style={{ margin: 0, paddingLeft: "1.1rem" }}>
               {notifications.map((n) => (
                 <li key={n.id} style={{ marginBottom: "0.45rem" }}>
                   <strong style={{ color: "var(--text)" }}>{n.title}</strong> — {n.body}
                   <span style={{ display: "block", fontSize: "0.8rem" }}>
-                    {n.createdAt.toLocaleString("ru-KZ")}
+                    {n.createdAt.toLocaleString(dateLocale)}
                   </span>
                 </li>
               ))}
@@ -137,14 +142,14 @@ export default async function CabinetPage() {
         )}
 
         <section className="panel">
-          <h2 className="section-title">По товарам</h2>
+          <h2 className="section-title">{t("cabinet_by_product")}</h2>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Товар</th>
-                  <th>Открытия</th>
-                  <th>Kaspi</th>
+                  <th>{t("cabinet_col_product")}</th>
+                  <th>{t("cabinet_col_opens")}</th>
+                  <th>{t("cabinet_col_kaspi")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,18 +174,18 @@ export default async function CabinetPage() {
         </section>
 
         <section className="panel">
-          <h2 className="section-title">История бонусов</h2>
+          <h2 className="section-title">{t("cabinet_bonus_history")}</h2>
           {bonuses.length === 0 ? (
-            <p className="muted">Пока пусто — бонусы начисляет администратор вручную.</p>
+            <p className="muted">{t("cabinet_bonus_empty")}</p>
           ) : (
             <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Дата</th>
-                    <th>Сумма</th>
-                    <th>Тип</th>
-                    <th>Комментарий</th>
+                    <th>{t("cabinet_col_date")}</th>
+                    <th>{t("cabinet_col_amount")}</th>
+                    <th>{t("cabinet_col_type")}</th>
+                    <th>{t("cabinet_col_comment")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -189,7 +194,7 @@ export default async function CabinetPage() {
                       <td>{b.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
                       <td>
                         {b.amountKzt > 0 ? "+" : ""}
-                        {b.amountKzt.toLocaleString("ru-KZ")} ₸
+                        {b.amountKzt.toLocaleString(dateLocale)} ₸
                       </td>
                       <td>{b.kind}</td>
                       <td>{b.comment}</td>
@@ -202,14 +207,14 @@ export default async function CabinetPage() {
         </section>
 
         <section className="panel">
-          <h2 className="section-title">Профиль</h2>
+          <h2 className="section-title">{t("cabinet_profile")}</h2>
           <ProfileForm
             bio={partner.bio || ""}
             iin={partner.iin || ""}
             payoutRequisites={partner.payoutRequisites || ""}
           />
           <p className="muted" style={{ marginTop: "1rem" }}>
-            <Link href="/">На главную</Link>
+            <Link href="/">{t("back_home")}</Link>
           </p>
         </section>
       </main>

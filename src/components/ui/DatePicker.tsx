@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/components/I18nProvider";
+
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const MONTHS = [
@@ -62,12 +64,15 @@ export function DatePicker({
   defaultValue = "",
   onChange,
   disabled,
-  placeholder = "ДД.ММ.ГГГГ",
+  placeholder,
   className = "",
   required,
 }: Props) {
+  const { t } = useI18n();
+  const ph = placeholder ?? t("ui_date_placeholder");
   const autoId = useId();
   const fieldId = id || autoId;
+
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [internal, setInternal] = useState(defaultValue);
@@ -146,7 +151,8 @@ export function DatePicker({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
       >
-        <span className={display ? "" : "ui-select__placeholder"}>{display || placeholder}</span>
+        <span className={display ? "" : "ui-select__placeholder"}>{display || ph}</span>
+
         <span className="ui-date__icon" aria-hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.6" />
@@ -201,12 +207,13 @@ export function DatePicker({
           </div>
           <div className="ui-calendar__foot">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => pick(today)}>
-              Сегодня
+              {t("ui_today")}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={clear}>
-              Очистить
+              {t("ui_clear")}
             </button>
           </div>
+
         </div>
       )}
     </div>

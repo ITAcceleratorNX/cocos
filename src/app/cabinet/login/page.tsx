@@ -3,13 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
+import { StoreHeader } from "@/components/storefront/StoreHeader";
+import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { useI18n } from "@/components/I18nProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
+import "@/app/storefront.css";
 
 type IdKind = "phone" | "email";
 
+const loginErrorKeys: Record<string, MessageKey> = {
+  not_found: "login_err_not_found",
+  blocked: "login_err_blocked",
+  pending: "login_err_pending",
+  no_password: "login_err_no_password",
+  invalid_credentials: "login_err_bad_password",
+};
+
 export default function CabinetLoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [idKind, setIdKind] = useState<IdKind>("phone");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -30,71 +43,64 @@ export default function CabinetLoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        const map: Record<string, string> = {
-          not_found: "Аккаунт не найден",
-          blocked: "Аккаунт заблокирован",
-          pending: "Аккаунт на проверке — дождитесь одобрения администратора",
-          no_password: "Пароль не задан — восстановите через «Забыли пароль?»",
-          invalid_credentials: "Неверный пароль",
-        };
-        throw new Error(map[data.error] || "Ошибка входа");
+        const key = loginErrorKeys[data.error];
+        throw new Error(key ? t(key) : t("login_err_generic"));
       }
       router.push(data.role === "admin" ? "/admin" : "/cabinet");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка");
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <SiteHeader />
-      <main className="auth-shell">
-        <div className="container-narrow">
-          <div className="panel form-stack">
-            <div>
-              <p className="eyebrow">CoCo’s</p>
-              <h1 className="panel-title">Вход</h1>
-              <p className="panel-subtitle">Телефон или email и пароль</p>
-            </div>
+    <div className="storefront">
+      <StoreHeader />
+      <main className="sf-auth">
+        <div className="sf-container">
+          <div className="sf-auth-card">
+            <p className="sf-kicker">{t("login_eyebrow")}</p>
+            <h1>{t("login_title")}</h1>
+            <p className="sf-note">{t("login_subtitle")}</p>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div className="sf-tabs">
               <button
                 type="button"
-                className={`btn btn-sm ${idKind === "phone" ? "btn-primary" : "btn-ghost"}`}
+                className={`sf-btn sf-btn--sm ${idKind === "phone" ? "sf-btn--primary" : "sf-btn--secondary"}`}
                 onClick={() => setIdKind("phone")}
               >
-                Телефон
+                {t("login_phone")}
               </button>
               <button
                 type="button"
-                className={`btn btn-sm ${idKind === "email" ? "btn-primary" : "btn-ghost"}`}
+                className={`sf-btn sf-btn--sm ${idKind === "email" ? "sf-btn--primary" : "sf-btn--secondary"}`}
                 onClick={() => setIdKind("email")}
               >
-                Email
+                {t("login_email")}
               </button>
             </div>
 
-            <form onSubmit={loginPassword} className="form-stack">
+            <form onSubmit={loginPassword}>
               {idKind === "phone" ? (
-                <div className="form-field">
-                  <label htmlFor="phone">Телефон</label>
+                <div className="sf-field">
+                  <label htmlFor="phone">{t("login_phone")}</label>
                   <PhoneInput
                     id="phone"
                     value={phone}
                     onChange={setPhone}
                     placeholder="+77001234567"
                     required
+                    className="sf-input"
                   />
                 </div>
               ) : (
-                <div className="form-field">
-                  <label htmlFor="email">Email</label>
+                <div className="sf-field">
+                  <label htmlFor="email">{t("login_email")}</label>
                   <input
                     id="email"
-                    className="input"
+                    className={`sf-input ${error ? "is-error" : ""}`}
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -102,11 +108,11 @@ export default function CabinetLoginPage() {
                   />
                 </div>
               )}
-              <div className="form-field">
-                <label htmlFor="password">Пароль</label>
+              <div className="sf-field">
+                <label htmlFor="password">{t("login_password")}</label>
                 <input
                   id="password"
-                  className="input"
+                  className={`sf-input ${error ? "is-error" : ""}`}
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -115,19 +121,24 @@ export default function CabinetLoginPage() {
                   minLength={6}
                 />
               </div>
-              {error && <p className="form-error">{error}</p>}
-              <button className="btn btn-primary btn-block" disabled={loading}>
-                {loading ? "Входим…" : "Войти"}
+              {error && <p className="sf-error">{error}</p>}
+              <button
+                className="sf-btn sf-btn--primary sf-btn--block"
+                style={{ marginTop: 16 }}
+                disabled={loading}
+              >
+                {loading ? t("login_submitting") : t("login_submit")}
               </button>
-              <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: "0.85rem" }}>
-                <Link href="/cabinet/recover">Забыли пароль?</Link>
+              <p className="sf-note" style={{ textAlign: "center", marginTop: 14 }}>
+                <Link href="/cabinet/recover">{t("login_forgot")}</Link>
                 {" · "}
-                <Link href="/partner">Регистрация</Link>
+                <Link href="/partner">{t("login_to_register")}</Link>
               </p>
             </form>
           </div>
         </div>
       </main>
-    </>
+      <StoreFooter />
+    </div>
   );
 }

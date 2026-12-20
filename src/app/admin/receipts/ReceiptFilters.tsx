@@ -1,7 +1,10 @@
 "use client";
 
 import { FilterBar } from "@/components/ui/FilterBar";
-import { CLAIM_STATUS_RU } from "@/lib/receipts/labels";
+import { useI18n } from "@/components/I18nProvider";
+import { claimStatusLabel } from "@/lib/receipts/labels";
+
+const STATUSES = ["UNDER_REVIEW", "CONFIRMED", "BONUS_PAID", "REJECTED"] as const;
 
 export function ReceiptFilters({
   status,
@@ -16,34 +19,36 @@ export function ReceiptFilters({
   to: string;
   partners: { id: string; name: string; referralCode: string }[];
 }) {
+  const { t, locale } = useI18n();
+
   return (
     <FilterBar
       fields={[
         {
           kind: "select",
           name: "status",
-          label: "Статус",
+          label: t("admin_filter_status"),
           defaultValue: status,
           options: [
-            { value: "", label: "Все" },
-            ...Object.entries(CLAIM_STATUS_RU).map(([k, v]) => ({ value: k, label: v })),
+            { value: "", label: t("all") },
+            ...STATUSES.map((k) => ({ value: k, label: claimStatusLabel(k, locale) })),
           ],
         },
         {
           kind: "select",
           name: "partnerId",
-          label: "Партнёр",
+          label: t("admin_filter_partner"),
           defaultValue: partnerId,
           options: [
-            { value: "", label: "Все" },
+            { value: "", label: t("all") },
             ...partners.map((p) => ({
               value: p.id,
               label: `${p.name} (${p.referralCode})`,
             })),
           ],
         },
-        { kind: "date", name: "from", label: "С", defaultValue: from },
-        { kind: "date", name: "to", label: "По", defaultValue: to },
+        { kind: "date", name: "from", label: t("admin_filter_from"), defaultValue: from },
+        { kind: "date", name: "to", label: t("admin_filter_to"), defaultValue: to },
       ]}
     />
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 export type SelectOption = { value: string; label: string };
 
@@ -24,11 +25,13 @@ export function Select({
   value: controlled,
   defaultValue = "",
   onChange,
-  placeholder = "Выберите…",
+  placeholder,
   disabled,
   className = "",
   required,
 }: Props) {
+  const { t } = useI18n();
+  const ph = placeholder ?? t("ui_select_placeholder");
   const autoId = useId();
   const fieldId = id || autoId;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -37,7 +40,8 @@ export function Select({
   const value = controlled !== undefined ? controlled : internal;
 
   const selected = options.find((o) => o.value === value);
-  const label = selected?.label || placeholder;
+  const label = selected?.label || ph;
+
 
   useEffect(() => {
     if (!open) return;

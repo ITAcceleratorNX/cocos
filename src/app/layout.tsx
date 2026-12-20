@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import { Onest } from "next/font/google";
+import { Montserrat, Onest } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
+import { I18nServerProvider } from "@/components/I18nServerProvider";
+import { getLocale } from "@/lib/i18n";
 import "./globals.css";
 
 const onest = Onest({
   variable: "--font-onest",
   subsets: ["latin", "cyrillic"],
   weight: ["300", "400", "500", "600", "700"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 function appOrigin() {
@@ -21,11 +29,12 @@ function appOrigin() {
 export const metadata: Metadata = {
   metadataBase: appOrigin(),
   title: {
-    default: "CoCo’s — партнёрская программа",
+    default: "CoCo’s — мягкая хлопковая защита для мамы",
     template: "%s · CoCo’s",
   },
   description:
-    "Премиальные прокладки и послеродовые наборы CoCo’s. Партнёрские ссылки и покупки через Kaspi.",
+    "Премиальные прокладки и послеродовые наборы CoCo’s из медицинского хлопка. Покупка на Kaspi.",
+
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -45,17 +54,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
   return (
-    <html lang="ru">
-      <body className={`${onest.variable} antialiased`}>
-        <Analytics />
-        {children}
+    <html lang={locale === "kk" ? "kk" : "ru"}>
+      <body className={`${onest.variable} ${montserrat.variable} antialiased`}>
+        <I18nServerProvider>
+          <Analytics />
+          {children}
+        </I18nServerProvider>
       </body>
     </html>
   );
 }
+

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/I18nProvider";
 
 export function ProfileForm({
   bio,
@@ -13,6 +14,7 @@ export function ProfileForm({
   payoutRequisites: string;
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const [form, setForm] = useState({ bio, iin, payoutRequisites });
   const [msg, setMsg] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
@@ -33,15 +35,15 @@ export function ProfileForm({
       if (!res.ok) {
         throw new Error(
           data.error === "validation" && form.iin && !/^\d{12}$/.test(form.iin)
-            ? "ИИН: ровно 12 цифр"
-            : "Не удалось сохранить",
+            ? t("profile_iin_err")
+            : t("profile_save_err"),
         );
       }
-      setMsg("Сохранено");
+      setMsg(t("profile_saved"));
       setOk(true);
       router.refresh();
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Ошибка");
+      setMsg(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -50,7 +52,7 @@ export function ProfileForm({
   return (
     <form onSubmit={onSubmit} className="form-stack">
       <div className="form-field">
-        <label htmlFor="bio">Текст на странице</label>
+        <label htmlFor="bio">{t("profile_bio")}</label>
         <textarea
           id="bio"
           className="input"
@@ -58,11 +60,11 @@ export function ProfileForm({
           maxLength={500}
           value={form.bio}
           onChange={(e) => setForm({ ...form, bio: e.target.value })}
-          placeholder="Коротко о себе для покупателей"
+          placeholder={t("profile_bio_ph")}
         />
       </div>
       <div className="form-field">
-        <label htmlFor="iin">ИИН (12 цифр)</label>
+        <label htmlFor="iin">{t("profile_iin")}</label>
         <input
           id="iin"
           className="input"
@@ -74,18 +76,18 @@ export function ProfileForm({
         />
       </div>
       <div className="form-field">
-        <label htmlFor="req">Реквизиты выплаты (Kaspi Gold / IBAN)</label>
+        <label htmlFor="req">{t("profile_requisites")}</label>
         <input
           id="req"
           className="input"
           value={form.payoutRequisites}
           onChange={(e) => setForm({ ...form, payoutRequisites: e.target.value })}
-          placeholder="Kaspi Gold +7… или IBAN"
+          placeholder={t("profile_requisites_ph")}
         />
       </div>
       {msg && <p className={ok ? "form-ok" : "form-error"}>{msg}</p>}
       <button className="btn btn-primary btn-block-mobile" disabled={loading}>
-        {loading ? "Сохраняем…" : "Сохранить"}
+        {loading ? t("profile_saving") : t("save")}
       </button>
     </form>
   );

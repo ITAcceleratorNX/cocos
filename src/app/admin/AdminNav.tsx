@@ -3,20 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AdminLogoutButton } from "./AdminLogoutButton";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useI18n } from "@/components/I18nProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 
-const links = [
-  { href: "/admin", label: "Дашборд", exact: true },
-  { href: "/admin/clients", label: "Клиенты" },
-  { href: "/admin/analytics", label: "Аналитика" },
-  { href: "/admin/products", label: "Каталог" },
-  { href: "/admin/partners", label: "Партнёры" },
-  { href: "/admin/orders", label: "Заказы" },
-  { href: "/admin/receipts", label: "Чеки" },
-  { href: "/admin/payouts", label: "Выплаты" },
+const links: { href: string; labelKey: MessageKey; exact?: boolean }[] = [
+  { href: "/admin", labelKey: "admin_nav_dashboard", exact: true },
+  { href: "/admin/clients", labelKey: "admin_nav_clients" },
+  { href: "/admin/analytics", labelKey: "admin_nav_analytics" },
+  { href: "/admin/products", labelKey: "admin_nav_products" },
+  { href: "/admin/partners", labelKey: "admin_nav_partners" },
+  { href: "/admin/orders", labelKey: "admin_nav_orders" },
+  { href: "/admin/receipts", labelKey: "admin_nav_receipts" },
+  { href: "/admin/payouts", labelKey: "admin_nav_payouts" },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   return (
     <header className="admin-navbar">
@@ -26,11 +30,11 @@ export function AdminNav() {
             ✿
           </span>
           <span className="admin-navbar__brand-text">
-            CoCo’s <span>Admin</span>
+            CoCo’s <span>{t("admin_brand")}</span>
           </span>
         </Link>
 
-        <nav className="admin-navbar__nav" aria-label="Админ-навигация">
+        <nav className="admin-navbar__nav" aria-label={t("admin_brand")}>
           {links.map((l) => {
             const active = l.exact ? pathname === l.href : pathname.startsWith(l.href);
             return (
@@ -39,15 +43,16 @@ export function AdminNav() {
                 href={l.href}
                 className={`admin-navbar__link ${active ? "is-active" : ""}`}
               >
-                {l.label}
+                {t(l.labelKey)}
               </Link>
             );
           })}
         </nav>
 
         <div className="admin-navbar__actions">
+          <LanguageSwitcher className="lang-switch--compact" />
           <Link href="/" className="admin-navbar__site">
-            На сайт
+            {t("admin_to_site")}
           </Link>
           <AdminLogoutButton />
         </div>

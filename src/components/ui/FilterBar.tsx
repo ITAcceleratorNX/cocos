@@ -2,12 +2,15 @@
 
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { DatePicker } from "@/components/ui/DatePicker";
+import { useI18n } from "@/components/I18nProvider";
 
 type Field =
   | { kind: "select"; name: string; label: string; id?: string; defaultValue?: string; options: SelectOption[] }
   | { kind: "date"; name: string; label: string; id?: string; defaultValue?: string };
 
 export function FilterBar({ fields }: { fields: Field[] }) {
+  const { t } = useI18n();
+
   return (
     <form className="form-grid" method="get">
       {fields.map((f) => (
@@ -31,9 +34,10 @@ export function FilterBar({ fields }: { fields: Field[] }) {
       ))}
       <div className="form-field" style={{ alignSelf: "end" }}>
         <button type="submit" className="btn btn-primary">
-          Применить
+          {t("apply")}
         </button>
       </div>
     </form>
   );
 }
+

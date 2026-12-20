@@ -2,10 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
+import { StoreHeader } from "@/components/storefront/StoreHeader";
+import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { useI18n } from "@/components/I18nProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
+import "@/app/storefront.css";
+
+const applyErrorKeys: Record<string, MessageKey> = {
+  phone_taken: "partner_err_phone_taken",
+  email_taken: "partner_err_email_taken",
+  nick_taken: "partner_err_nick_taken",
+  invalid_phone: "partner_err_phone",
+  validation: "partner_err_validation",
+};
 
 export default function PartnerApplyPage() {
+  const { t } = useI18n();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -16,20 +29,20 @@ export default function PartnerApplyPage() {
     nick: "",
     consent: true,
   });
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ referralCode: string } | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.password.length < 6) {
-      setError("Пароль минимум 6 символов");
-      return;
-    }
-    if (form.password !== form.password2) {
-      setError("Пароли не совпадают");
-      return;
-    }
+    const nextErr: Record<string, string> = {};
+    if (form.password.length < 6) nextErr.password = t("partner_err_password_short");
+    if (form.password !== form.password2) nextErr.password2 = t("partner_err_password_mismatch");
+    if (!form.consent) nextErr.consent = t("partner_err_validation");
+    setFieldErrors(nextErr);
+    if (Object.keys(nextErr).length) return;
+
     setLoading(true);
     setError(null);
     try {
@@ -48,224 +61,196 @@ export default function PartnerApplyPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        const map: Record<string, string> = {
-          phone_taken: "Этот телефон уже зарегистрирован",
-          email_taken: "Этот email уже зарегистрирован",
-          nick_taken: "Ник занят — выберите другой",
-          invalid_phone: "Проверьте номер телефона",
-          validation: "Проверьте поля формы",
-        };
-        throw new Error(map[data.error] || data.error || "Ошибка");
+        const key = applyErrorKeys[data.error];
+        throw new Error(key ? t(key) : data.error || t("error"));
       }
       setDone({ referralCode: data.partner.referralCode });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка");
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
   }
 
+  const steps: [string, MessageKey, MessageKey][] = [
+    ["1", "partner_step1_t", "partner_step1_d"],
+    ["2", "partner_step2_t", "partner_step2_d"],
+    ["3", "partner_step3_t", "partner_step3_d"],
+    ["4", "partner_step4_t", "partner_step4_d"],
+  ];
+
   return (
-    <>
-      <SiteHeader />
-      <main className="container apply-layout">
-        <section className="apply-copy">
-          <p className="eyebrow">Реферальная программа</p>
-          <h1 className="page-title">Рекомендуй CoCo’s и получай бонусы</h1>
-          <p className="muted" style={{ margin: "0.75rem 0 0", maxWidth: 480, fontSize: "1.02rem" }}>
-            Персональные ссылки на товары, учёт открытий и переходов в Kaspi. Бонусы начисляет
-            администратор вручную.
-          </p>
-
-          <div className="apply-steps">
-            {[
-              ["1", "Регистрация", "Имя, телефон, email и пароль"],
-              ["2", "Одобрение", "Админ проверяет заявку"],
-              ["3", "Ссылки", "После одобрения — кабинет и ссылки"],
-              ["4", "Бонусы", "Админ начисляет по результатам"],
-            ].map(([n, t, d]) => (
-              <div key={n} className="apply-step">
-                <div className="apply-step__n">{n}</div>
-                <div>
-                  <strong>{t}</strong>
-                  <span>{d}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <form
-            onSubmit={onSubmit}
-            className="panel form-stack"
-            aria-hidden={done ? true : undefined}
-            style={done ? { pointerEvents: "none", userSelect: "none" } : undefined}
-          >
-            <div>
-              <h2 className="panel-title">Регистрация клиента</h2>
-              <p className="panel-subtitle">
-                После регистрации аккаунт должен одобрить администратор
+    <div className="storefront">
+      <StoreHeader />
+      <main className="sf-auth">
+        <div className="sf-container">
+          {done ? (
+            <div className="sf-auth-card" style={{ textAlign: "center" }}>
+              <p className="sf-kicker">{t("partner_success_eyebrow")}</p>
+              <h1>{t("partner_success_title")}</h1>
+              <p className="sf-note">
+                {t("partner_success_id")} <code>{done.referralCode}</code>
               </p>
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="name">Ваше имя</label>
-              <input
-                id="name"
-                className="input"
-                required
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="phone">Телефон</label>
-              <PhoneInput
-                id="phone"
-                required
-                placeholder="+77001234567"
-                value={form.phone}
-                onChange={(phone) => setForm((f) => ({ ...f, phone }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                className="input"
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="password">Пароль</label>
-              <input
-                id="password"
-                className="input"
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="password2">Пароль ещё раз</label>
-              <input
-                id="password2"
-                className="input"
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={form.password2}
-                onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="city">Город</label>
-              <input
-                id="city"
-                className="input"
-                value={form.city}
-                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="nick">Ник (необязательно)</label>
-              <input
-                id="nick"
-                className="input"
-                placeholder="латиницей"
-                value={form.nick}
-                onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
-                disabled={Boolean(done)}
-              />
-            </div>
-
-            <label className="form-checkbox">
-              <input
-                type="checkbox"
-                checked={form.consent}
-                onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
-                required
-                disabled={Boolean(done)}
-              />
-              <span>
-                Согласен с{" "}
-                <Link href="/offer" target="_blank">
-                  офертой
-                </Link>{" "}
-                и{" "}
-                <Link href="/privacy" target="_blank">
-                  политикой
-                </Link>
-              </span>
-            </label>
-
-            {error && <p className="form-error">{error}</p>}
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-block"
-              disabled={loading || !form.consent || Boolean(done)}
-            >
-              {loading ? "Отправляем…" : "Отправить заявку"}
-            </button>
-
-            <p className="muted" style={{ margin: 0, fontSize: "0.85rem", textAlign: "center" }}>
-              Уже есть аккаунт? <Link href="/cabinet/login">Войти</Link>
-            </p>
-          </form>
-        </section>
-      </main>
-
-      {done && (
-        <div className="modal-backdrop" role="presentation">
-          <div
-            className="modal-card form-stack"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="apply-success-title"
-          >
-            <p className="eyebrow">Заявка отправлена</p>
-            <h2 id="apply-success-title" className="panel-title">
-              Ожидайте одобрения
-            </h2>
-            <p className="panel-subtitle" style={{ marginBottom: 0 }}>
-              Ваш реферальный ID: <code>{done.referralCode}</code>
-            </p>
-            <p className="muted" style={{ margin: 0 }}>
-              Администратор проверит аккаунт. После одобрения войдите тем же телефоном/email и
-              паролем.
-            </p>
-            <div className="form-stack" style={{ gap: "0.65rem", marginTop: "0.35rem" }}>
-              <Link href="/cabinet/login" className="btn btn-primary btn-block">
-                К входу
+              <p className="sf-note">{t("partner_success_body")}</p>
+              <Link
+                href="/cabinet/login"
+                className="sf-btn sf-btn--primary sf-btn--block"
+                style={{ marginTop: 16 }}
+              >
+                {t("partner_to_login")}
               </Link>
-              <Link href="/" className="btn btn-ghost btn-block">
-                На сайт
+              <Link
+                href="/"
+                className="sf-btn sf-btn--secondary sf-btn--block"
+                style={{ marginTop: 8 }}
+              >
+                {t("partner_to_site")}
               </Link>
             </div>
-          </div>
+          ) : (
+            <div className="sf-register">
+              <section>
+                <p className="sf-kicker">{t("partner_eyebrow")}</p>
+                <h1 className="sf-title">{t("partner_title")}</h1>
+                <p className="sf-note">{t("partner_lead")}</p>
+                <div className="sf-steps">
+                  {steps.map(([n, titleKey, descKey]) => (
+                    <div key={n} className="sf-step">
+                      <div className="sf-step__n">{n}</div>
+                      <div>
+                        <strong>{t(titleKey)}</strong>
+                        <span>{t(descKey)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <form className="sf-auth-card" onSubmit={onSubmit} style={{ maxWidth: "none" }}>
+                <h2 className="sf-title" style={{ fontSize: "1.35rem" }}>
+                  {t("partner_form_title")}
+                </h2>
+                <p className="sf-note">{t("partner_form_sub")}</p>
+
+                <div className="sf-field">
+                  <label htmlFor="name">{t("partner_name")}</label>
+                  <input
+                    id="name"
+                    className="sf-input"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  />
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="phone">{t("partner_phone")}</label>
+                  <PhoneInput
+                    id="phone"
+                    required
+                    placeholder="+77001234567"
+                    value={form.phone}
+                    onChange={(phone) => setForm((f) => ({ ...f, phone }))}
+                    className="sf-input"
+                  />
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="email">{t("partner_email")}</label>
+                  <input
+                    id="email"
+                    className="sf-input"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  />
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="password">{t("partner_password")}</label>
+                  <input
+                    id="password"
+                    className={`sf-input ${fieldErrors.password ? "is-error" : ""}`}
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                  />
+                  {fieldErrors.password && <p className="sf-error">{fieldErrors.password}</p>}
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="password2">{t("partner_password2")}</label>
+                  <input
+                    id="password2"
+                    className={`sf-input ${fieldErrors.password2 ? "is-error" : ""}`}
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={form.password2}
+                    onChange={(e) => setForm((f) => ({ ...f, password2: e.target.value }))}
+                  />
+                  {fieldErrors.password2 && <p className="sf-error">{fieldErrors.password2}</p>}
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="city">{t("partner_city")}</label>
+                  <input
+                    id="city"
+                    className="sf-input"
+                    value={form.city}
+                    onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                  />
+                </div>
+                <div className="sf-field">
+                  <label htmlFor="nick">{t("partner_nick")}</label>
+                  <input
+                    id="nick"
+                    className="sf-input"
+                    placeholder={t("partner_nick_ph")}
+                    value={form.nick}
+                    onChange={(e) => setForm((f) => ({ ...f, nick: e.target.value }))}
+                  />
+                </div>
+
+                <label className="sf-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={form.consent}
+                    onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
+                    required
+                  />
+                  <span>
+                    {t("partner_consent_before")}{" "}
+                    <Link href="/offer" target="_blank">
+                      {t("partner_offer")}
+                    </Link>{" "}
+                    {t("partner_and")}{" "}
+                    <Link href="/privacy" target="_blank">
+                      {t("partner_privacy")}
+                    </Link>
+                  </span>
+                </label>
+
+                {error && <p className="sf-error">{error}</p>}
+
+                <button
+                  type="submit"
+                  className="sf-btn sf-btn--primary sf-btn--block"
+                  style={{ marginTop: 16 }}
+                  disabled={loading || !form.consent}
+                >
+                  {loading ? t("partner_submitting") : t("partner_submit")}
+                </button>
+
+                <p className="sf-note" style={{ textAlign: "center", marginTop: 14 }}>
+                  {t("partner_have_account")} <Link href="/cabinet/login">{t("nav_login")}</Link>
+                </p>
+              </form>
+            </div>
+          )}
         </div>
-      )}
-    </>
+      </main>
+      <StoreFooter />
+    </div>
   );
 }

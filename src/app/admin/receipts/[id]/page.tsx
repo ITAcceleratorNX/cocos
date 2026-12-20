@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { CLAIM_STATUS_RU, OCR_STATUS_RU } from "@/lib/receipts/labels";
+import { claimStatusLabel, ocrStatusLabel } from "@/lib/receipts/labels";
+import { createTranslator } from "@/lib/i18n";
 import { ClaimActions } from "./ClaimActions";
 
 export default async function AdminReceiptDetailPage({
@@ -12,6 +13,9 @@ export default async function AdminReceiptDetailPage({
 }) {
   if (!(await getAdminSession())) redirect("/cabinet/login");
   const { id } = await params;
+  const { t, locale } = await createTranslator();
+  const dateLocale = locale === "kk" ? "kk-KZ" : "ru-KZ";
+
 
   const [claim, products] = await Promise.all([
     prisma.receiptClaim.findUnique({
@@ -48,20 +52,23 @@ export default async function AdminReceiptDetailPage({
           {claim.partner.name} · {claim.partner.referralCode}
         </h1>
         <div className="partner-meta">
-          <span className="chip">{CLAIM_STATUS_RU[claim.status] || claim.status}</span>
-          <span className="chip">OCR: {OCR_STATUS_RU[claim.ocrStatus] || claim.ocrStatus}</span>
-          {claim.duplicateWarning && <span className="badge badge-warn">Дубль?</span>}
+          <span className="chip">{claimStatusLabel(claim.status, locale)}</span>
+          <span className="chip">OCR: {ocrStatusLabel(claim.ocrStatus, locale)}</span>
+          {claim.duplicateWarning && (
+            <span className="badge badge-warn">{t("receipts_dup_hint")}</span>
+          )}
         </div>
         <p className="muted" style={{ marginBottom: 0 }}>
-          Товар: {claim.product?.name || "—"}
+          {t("receipts_product")}: {claim.product?.name || t("receipts_none")}
           {claim.referralEvent && (
             <>
               {" "}
-              · переход Kaspi {claim.referralEvent.createdAt.toLocaleString("ru-KZ")}
+              · Kaspi {claim.referralEvent.createdAt.toLocaleString(dateLocale)}
               {claim.referralEvent.product ? ` (${claim.referralEvent.product.name})` : ""}
             </>
           )}
         </p>
+
       </section>
 
       <section className="panel">

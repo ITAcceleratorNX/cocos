@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Select } from "@/components/ui/Select";
+import { useI18n } from "@/components/I18nProvider";
+
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const MONTHS = [
@@ -75,11 +77,14 @@ export function DateTimePicker({
   defaultValue = "",
   onChange,
   disabled,
-  placeholder = "Дата и время",
+  placeholder,
   className = "",
 }: Props) {
+  const { t } = useI18n();
+  const ph = placeholder ?? t("ui_datetime_placeholder");
   const autoId = useId();
   const fieldId = id || autoId;
+
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [internal, setInternal] = useState(() => normalize(defaultValue));
@@ -162,7 +167,8 @@ export function DateTimePicker({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
       >
-        <span className={display ? "" : "ui-select__placeholder"}>{display || placeholder}</span>
+        <span className={display ? "" : "ui-select__placeholder"}>{display || ph}</span>
+
         <span className="ui-date__icon" aria-hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.6" />
@@ -249,7 +255,7 @@ export function DateTimePicker({
                 emit(`${toYmd(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`);
               }}
             >
-              Сейчас
+              {t("ui_now")}
             </button>
             <button
               type="button"
@@ -259,11 +265,12 @@ export function DateTimePicker({
                 setOpen(false);
               }}
             >
-              Очистить
+              {t("ui_clear")}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>
-              Готово
+              {t("ui_done")}
             </button>
+
           </div>
         </div>
       )}

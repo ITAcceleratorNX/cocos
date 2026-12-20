@@ -19,23 +19,27 @@
   <!-- Sticky Header (inspired by moppie.me clean editorial bar) -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a href="#top" class="brand-logo" aria-label="Coco's — на главную">
+      <a href="#top" class="brand-logo" aria-label="Coco's — на главную" data-i18n-aria="brand_home">
         <span class="brand-logo__mark" aria-hidden="true">✿</span>
         <span class="brand-logo__text">CoCo’s</span>
         <span class="brand-logo__tag">Premium Cotton</span>
       </a>
 
-      <nav class="main-nav" aria-label="Основная навигация">
-        <a href="#catalog">Каталог</a>
-        <a href="#bundles">Наборы</a>
-        <a href="#comfort">Преимущества</a>
-        <a href="#certificates">Сертификаты</a>
-        <a href="#reviews">Отзывы</a>
-        <a href="#faq">FAQ</a>
-        <a href="#where-to-buy">Где купить</a>
+      <nav class="main-nav" aria-label="Основная навигация" data-i18n-aria="nav_aria">
+        <a href="#catalog" data-i18n="nav_catalog">Каталог</a>
+        <a href="#bundles" data-i18n="nav_bundles">Наборы</a>
+        <a href="#comfort" data-i18n="nav_comfort">Преимущества</a>
+        <a href="#certificates" data-i18n="nav_certs">Сертификаты</a>
+        <a href="#reviews" data-i18n="nav_reviews">Отзывы</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="#where-to-buy" data-i18n="nav_buy">Где купить</a>
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Язык" data-i18n-aria="lang_label">
+          <button type="button" class="lang-switch__btn is-active" data-locale="ru" aria-pressed="true">Рус</button>
+          <button type="button" class="lang-switch__btn" data-locale="kk" aria-pressed="false">Қаз</button>
+        </div>
         <div class="account-dropdown" id="account-dropdown">
           <button
             type="button"
@@ -44,17 +48,17 @@
             aria-expanded="false"
             aria-haspopup="menu"
           >
-            Регистрация
+            <span data-i18n="register">Регистрация</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
           <div class="account-dropdown__menu" id="account-dropdown-menu" role="menu">
-            <a href="/cabinet/login" role="menuitem">Войти</a>
-            <a href="/partner" role="menuitem">Регистрация</a>
+            <a href="/cabinet/login" role="menuitem" data-i18n="login">Войти</a>
+            <a href="/partner" role="menuitem" data-i18n="register">Регистрация</a>
           </div>
         </div>
-        <button type="button" class="btn btn--ghost btn--sm" data-partner-link="1" hidden>
+        <button type="button" class="btn btn--ghost btn--sm" data-partner-link="1" hidden data-i18n="become_partner">
           Стать партнёром
         </button>
         <a
@@ -62,6 +66,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="btn btn--primary btn--sm"
+          data-i18n="buy_kaspi"
         >
           Купить на Kaspi
         </a>
@@ -70,6 +75,7 @@
           class="burger-btn"
           id="burger-btn"
           aria-label="Открыть меню"
+          data-i18n-aria="open_menu"
           aria-expanded="false"
           aria-controls="mobile-nav"
         >
@@ -80,24 +86,29 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация" hidden>
-      <a href="#catalog">Каталог</a>
-      <a href="#bundles">Готовые наборы</a>
-      <a href="#comfort">Преимущества и 9 слоёв</a>
-      <a href="#certificates">Сертификаты</a>
-      <a href="#reviews">Отзывы на Kaspi</a>
-      <a href="#faq">Частые вопросы</a>
-      <a href="#where-to-buy">Где купить</a>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация" hidden data-i18n-aria="nav_mobile_aria">
+      <div class="lang-switch lang-switch--mobile" role="group" aria-label="Язык" data-i18n-aria="lang_label">
+        <button type="button" class="lang-switch__btn is-active" data-locale="ru" aria-pressed="true">Рус</button>
+        <button type="button" class="lang-switch__btn" data-locale="kk" aria-pressed="false">Қаз</button>
+      </div>
+      <a href="#catalog" data-i18n="nav_catalog">Каталог</a>
+      <a href="#bundles" data-i18n="nav_bundles_m">Готовые наборы</a>
+      <a href="#comfort" data-i18n="nav_comfort_m">Преимущества и 9 слоёв</a>
+      <a href="#certificates" data-i18n="nav_certs">Сертификаты</a>
+      <a href="#reviews" data-i18n="nav_reviews_m">Отзывы на Kaspi</a>
+      <a href="#faq" data-i18n="nav_faq_m">Частые вопросы</a>
+      <a href="#where-to-buy" data-i18n="nav_buy">Где купить</a>
       <div class="mobile-nav__actions">
-        <p class="mobile-nav__account-label">Аккаунт</p>
-        <a href="/cabinet/login" class="btn btn--ghost">Войти</a>
-        <a href="/partner" class="btn btn--ghost">Регистрация</a>
-        <button type="button" class="btn btn--ghost" data-partner-link="1" hidden>Стать партнёром</button>
+        <p class="mobile-nav__account-label" data-i18n="account">Аккаунт</p>
+        <a href="/cabinet/login" class="btn btn--ghost" data-i18n="login">Войти</a>
+        <a href="/partner" class="btn btn--ghost" data-i18n="register">Регистрация</a>
+        <button type="button" class="btn btn--ghost" data-partner-link="1" hidden data-i18n="become_partner">Стать партнёром</button>
         <a
           href="https://kaspi.kz/shop/search/?text=CoCo%27s+%D0%BF%D1%80%D0%BE%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8"
           target="_blank"
           rel="noopener noreferrer"
           class="btn btn--primary"
+          data-i18n="buy_kaspi"
         >
           Купить на Kaspi
         </a>
@@ -112,13 +123,13 @@
         <div class="hero-content">
           <div class="hero-eyebrow">
             <span class="dot"></span>
-            100% обезжиренный медицинский хлопок · СГР ЕАЭС · FDA · SGS · CE
+            <span data-i18n="hero_eyebrow">100% обезжиренный медицинский хлопок · СГР ЕАЭС · FDA · SGS · CE</span>
           </div>
           <h1 class="hero-title">
-            Бережная хлопковая защита…
-            <span>с роддома и каждый месяц после</span>
+            <span data-i18n="hero_title">Бережная хлопковая защита…</span>
+            <span data-i18n="hero_title_span">с роддома и каждый месяц после</span>
           </h1>
-          <p class="hero-subtitle">
+          <p class="hero-subtitle" data-i18n="hero_sub">
             Премиальные прокладки и послеродовые наборы CoCo’s толщиной 1 мм.
             Без хлора, отдушек и «парникового эффекта» — мягкий комфорт для самой чувствительной кожи.
           </p>
@@ -129,30 +140,31 @@
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn--primary btn--lg"
+              data-i18n="order_kaspi_shop"
             >
               Заказать на Kaspi Магазин
             </a>
-            <a href="#bundles" class="btn btn--secondary btn--lg">
+            <a href="#bundles" class="btn btn--secondary btn--lg" data-i18n="hero_cta_bag">
               Сумка в роддом — 5 490 ₸
             </a>
           </div>
 
-          <div class="hero-stats" aria-label="Ключевые показатели Coco's">
+          <div class="hero-stats" aria-label="Ключевые показатели Coco's" data-i18n-aria="hero_stats_aria">
             <div class="stat-pill">
-              <strong>5.0 ★</strong>
-              <span>Рейтинг на Kaspi</span>
+              <strong data-i18n="hero_stat1_v">5.0 ★</strong>
+              <span data-i18n="hero_stat1_l">Рейтинг на Kaspi</span>
             </div>
             <div class="stat-pill">
-              <strong>до 420 мм</strong>
-              <span>Макс. ночная длина</span>
+              <strong data-i18n="hero_stat2_v">до 420 мм</strong>
+              <span data-i18n="hero_stat2_l">Макс. ночная длина</span>
             </div>
             <div class="stat-pill">
-              <strong>9 слоёв</strong>
-              <span>Сухость до 8 часов</span>
+              <strong data-i18n="hero_stat3_v">9 слоёв</strong>
+              <span data-i18n="hero_stat3_l">Сухость до 8 часов</span>
             </div>
             <div class="stat-pill">
-              <strong>1 мм</strong>
-              <span>Ультратонкие</span>
+              <strong data-i18n="hero_stat4_v">1 мм</strong>
+              <span data-i18n="hero_stat4_l">Ультратонкие</span>
             </div>
           </div>
         </div>
@@ -168,8 +180,8 @@
                 height="540"
               />
               <figcaption class="hero-badge hero-badge--top">
-                <span class="hero-badge__label">Флагман в роддом</span>
-                <strong>3 500 ₸ · 5 шт</strong>
+                <span class="hero-badge__label" data-i18n="hero_badge_flag">Флагман в роддом</span>
+                <strong data-i18n="hero_badge_flag_p">3 500 ₸ · 5 шт</strong>
               </figcaption>
             </figure>
             <figure class="hero-card hero-card--float">
@@ -180,8 +192,8 @@
                 height="346"
               />
               <figcaption class="hero-badge hero-badge--bottom">
-                <span>Ночные 420 мм</span>
-                <strong>950 ₸</strong>
+                <span data-i18n="hero_badge_night">Ночные 420 мм</span>
+                <strong data-i18n="hero_badge_night_p">950 ₸</strong>
               </figcaption>
             </figure>
           </div>
@@ -194,15 +206,15 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Линейка CoCo’s Premium</p>
-            <h2 class="section-title">Подберите свой формат защиты</h2>
+            <p class="section-kicker" data-i18n="cat_kicker">Линейка CoCo’s Premium</p>
+            <h2 class="section-title" data-i18n="cat_title">Подберите свой формат защиты</h2>
           </div>
-          <div class="filter-pills" role="group" aria-label="Фильтр линейки">
-            <button type="button" class="pill is-active" data-filter="all">Все линейки</button>
-            <button type="button" class="pill" data-filter="postpartum">В роддом</button>
-            <button type="button" class="pill" data-filter="night">Ночные</button>
-            <button type="button" class="pill" data-filter="day">Дневные</button>
-            <button type="button" class="pill" data-filter="daily">Ежедневные</button>
+          <div class="filter-pills" role="group" aria-label="Фильтр линейки" data-i18n-aria="cat_filter_aria">
+            <button type="button" class="pill is-active" data-filter="all" data-i18n="cat_all">Все линейки</button>
+            <button type="button" class="pill" data-filter="postpartum" data-i18n="cat_postpartum">В роддом</button>
+            <button type="button" class="pill" data-filter="night" data-i18n="cat_night">Ночные</button>
+            <button type="button" class="pill" data-filter="day" data-i18n="cat_day">Дневные</button>
+            <button type="button" class="pill" data-filter="daily" data-i18n="cat_daily">Ежедневные</button>
           </div>
         </div>
 
@@ -210,9 +222,9 @@
           <!-- Card 1: Postpartum / Panties (plum-rose tone) -->
           <article class="bento-card bento-card--plum reveal" data-category="postpartum">
             <div class="bento-card__top">
-              <span class="bento-chip">Хит в роддом · L–XL</span>
-              <h3 class="bento-card__title">Послеродовой набор<br />Трусики + Подгузники</h3>
-              <p class="bento-card__desc">
+              <span class="bento-chip" data-i18n="card1_chip">Хит в роддом · L–XL</span>
+              <h3 class="bento-card__title" data-i18n-html="card1_title">Послеродовой набор<br />Трусики + Подгузники</h3>
+              <p class="bento-card__desc" data-i18n="card1_desc">
                 Одноразовые трусы XL (3 шт) + подгузники для взрослых (2 шт). Деликатный 100% хлопок на первые дни после родов.
               </p>
             </div>
@@ -226,13 +238,14 @@
             <div class="bento-card__footer">
               <div class="bento-price">
                 <strong>3 500 ₸</strong>
-                <span>5 шт · 700 ₸/шт</span>
+                <span data-i18n="card1_price_note">5 шт · 700 ₸/шт</span>
               </div>
               <a
                 href="https://kaspi.kz/shop/p/coco-s-menstrual-nye-trusiki-premium-5-sht-162360944/?c=750000000"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn--card"
+                data-i18n="cat_on_kaspi"
               >
                 На Kaspi →
               </a>
@@ -242,9 +255,9 @@
           <!-- Card 2: Night 420mm & 340mm (slate blue tone) -->
           <article class="bento-card bento-card--slate reveal" data-category="night">
             <div class="bento-card__top">
-              <span class="bento-chip">Рекордная длина · 6–7 капель</span>
-              <h3 class="bento-card__title">Ночные Макси<br />340 мм и 420 мм</h3>
-              <p class="bento-card__desc">
+              <span class="bento-chip" data-i18n="card2_chip">Рекордная длина · 6–7 капель</span>
+              <h3 class="bento-card__title" data-i18n-html="card2_title">Ночные Макси<br />340 мм и 420 мм</h3>
+              <p class="bento-card__desc" data-i18n="card2_desc">
                 Максимальная защита во сне и после родов. Суперабсорбент SAP удерживает влагу до 8 часов — без протеканий.
               </p>
             </div>
@@ -262,8 +275,8 @@
             </div>
             <div class="bento-card__footer">
               <div class="bento-price">
-                <strong>от 1 480 ₸</strong>
-                <span>340 мм (6 шт) · 420 мм по запросу</span>
+                <strong data-i18n="card2_price">от 1 480 ₸</strong>
+                <span data-i18n="card2_price_note">340 мм (6 шт) · 420 мм по запросу</span>
               </div>
               <div class="bento-links">
                 <a
@@ -289,9 +302,9 @@
           <!-- Card 3: Day 245mm & 280mm (warm terracotta-rose tone) -->
           <article class="bento-card bento-card--rose reveal" data-category="day">
             <div class="bento-card__top">
-              <span class="bento-chip">Ультратонкие 1 мм · 4 капли</span>
-              <h3 class="bento-card__title">Дневные Cotton<br />245 мм и 280 мм</h3>
-              <p class="bento-card__desc">
+              <span class="bento-chip" data-i18n="card3_chip">Ультратонкие 1 мм · 4 капли</span>
+              <h3 class="bento-card__title" data-i18n-html="card3_title">Дневные Cotton<br />245 мм и 280 мм</h3>
+              <p class="bento-card__desc" data-i18n="card3_desc">
                 Незаметны под одеждой, не скручиваются при ходьбе и спорте. Широкая клеевая полоса и анатомические крылышки.
               </p>
             </div>
@@ -310,7 +323,7 @@
             <div class="bento-card__footer">
               <div class="bento-price">
                 <strong>1 480 ₸</strong>
-                <span>8 шт · 185 ₸/шт</span>
+                <span data-i18n="card3_price_note">8 шт · 185 ₸/шт</span>
               </div>
               <div class="bento-links">
                 <a
@@ -336,9 +349,9 @@
           <!-- Card 4: Daily Herbal / Cotton (sage-olive tone) -->
           <article class="bento-card bento-card--sage reveal" data-category="daily">
             <div class="bento-card__top">
-              <span class="bento-chip">С экстрактом полыни · 155 мм</span>
-              <h3 class="bento-card__title">Ежедневные<br />Premium Cotton</h3>
-              <p class="bento-card__desc">
+              <span class="bento-chip" data-i18n="card4_chip">С экстрактом полыни · 155 мм</span>
+              <h3 class="bento-card__title" data-i18n-html="card4_title">Ежедневные<br />Premium Cotton</h3>
+              <p class="bento-card__desc" data-i18n="card4_desc">
                 Гипоаллергенные, дышащие, с деликатным натуральным экстрактом полыни для ощущения свежести каждый день.
               </p>
             </div>
@@ -352,13 +365,14 @@
             <div class="bento-card__footer">
               <div class="bento-price">
                 <strong>1 430 ₸</strong>
-                <span>20 шт · 71.5 ₸/шт</span>
+                <span data-i18n="card4_price_note">20 шт · 71.5 ₸/шт</span>
               </div>
               <a
                 href="https://kaspi.kz/shop/p/coco-s-prokladki-ezhednevnye-premium-20-sht-163123808/?c=750000000"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="btn btn--card"
+                data-i18n="cat_on_kaspi"
               >
                 На Kaspi →
               </a>
@@ -373,114 +387,114 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Выгодные наборы CoCo’s</p>
-            <h2 class="section-title">Готовые комплекты — дешевле, чем по отдельности</h2>
+            <p class="section-kicker" data-i18n="bun_kicker">Выгодные наборы CoCo’s</p>
+            <h2 class="section-title" data-i18n="bun_title">Готовые комплекты — дешевле, чем по отдельности</h2>
           </div>
-          <p class="section-note">
+          <p class="section-note" data-i18n="bun_note">
             Плотная брендовая коробка с защитной пломбой — ничего не помнётся при доставке.
           </p>
         </div>
 
         <div class="bundles-grid">
           <article class="bundle-card bundle-card--featured reveal">
-            <div class="bundle-card__badge">Флагман · Выбор мам</div>
-            <h3 class="bundle-card__title">Сумка в роддом CoCo’s</h3>
-            <p class="bundle-card__subtitle">Всё необходимое для родов и первых дней восстановления</p>
+            <div class="bundle-card__badge" data-i18n="bun1_badge">Флагман · Выбор мам</div>
+            <h3 class="bundle-card__title" data-i18n="bun1_title">Сумка в роддом CoCo’s</h3>
+            <p class="bundle-card__subtitle" data-i18n="bun1_sub">Всё необходимое для родов и первых дней восстановления</p>
             <ul class="bundle-card__list">
-              <li>Послеродовой набор (трусы XL 3 шт + подгузники 2 шт)</li>
-              <li>Ночные макси 420 мм — 2 упаковки</li>
-              <li>Ночные 340 мм — 1 упаковка</li>
+              <li data-i18n="bun1_li1">Послеродовой набор (трусы XL 3 шт + подгузники 2 шт)</li>
+              <li data-i18n="bun1_li2">Ночные макси 420 мм — 2 упаковки</li>
+              <li data-i18n="bun1_li3">Ночные 340 мм — 1 упаковка</li>
             </ul>
             <div class="bundle-card__pricing">
               <div>
                 <span class="old-price">5 940 ₸</span>
                 <strong class="new-price">5 490 ₸</strong>
               </div>
-              <span class="save-badge">Выгода 450 ₸</span>
+              <span class="save-badge" data-i18n="bun1_save">Выгода 450 ₸</span>
             </div>
             <a
               href="https://kaspi.kz/shop/p/coco-s-menstrual-nye-trusiki-premium-5-sht-162360944/?c=750000000"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--primary btn--block"
+              class="btn btn--primary btn--block" data-i18n="order_kaspi"
             >
               Заказать на Kaspi
             </a>
           </article>
 
           <article class="bundle-card reveal">
-            <div class="bundle-card__badge">Ночная защита</div>
-            <h3 class="bundle-card__title">Спокойная ночь 420 мм</h3>
-            <p class="bundle-card__subtitle">Максимальная длина на обильные ночи без протеканий</p>
+            <div class="bundle-card__badge" data-i18n="bun2_badge">Ночная защита</div>
+            <h3 class="bundle-card__title" data-i18n="bun2_title">Спокойная ночь 420 мм</h3>
+            <p class="bundle-card__subtitle" data-i18n="bun2_sub">Максимальная длина на обильные ночи без протеканий</p>
             <ul class="bundle-card__list">
-              <li>Ночные макси 420 мм (7 капель) — 2 упаковки</li>
-              <li>Ночные 340 мм (6 капель) — 1 упаковка</li>
-              <li>Ультратонкие 1 мм, 100% хлопок</li>
+              <li data-i18n="bun2_li1">Ночные макси 420 мм (7 капель) — 2 упаковки</li>
+              <li data-i18n="bun2_li2">Ночные 340 мм (6 капель) — 1 упаковка</li>
+              <li data-i18n="bun2_li3">Ультратонкие 1 мм, 100% хлопок</li>
             </ul>
             <div class="bundle-card__pricing">
               <div>
                 <span class="old-price">3 040 ₸</span>
                 <strong class="new-price">2 890 ₸</strong>
               </div>
-              <span class="save-badge">Выгода 150 ₸</span>
+              <span class="save-badge" data-i18n="bun2_save">Выгода 150 ₸</span>
             </div>
             <a
               href="https://kaspi.kz/shop/p/coco-s-prokladki-premium-4-sht-163279647/?c=750000000"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--secondary btn--block"
+              class="btn btn--secondary btn--block" data-i18n="order_kaspi"
             >
               Заказать на Kaspi
             </a>
           </article>
 
           <article class="bundle-card reveal">
-            <div class="bundle-card__badge">На весь цикл</div>
-            <h3 class="bundle-card__title">Цикл под ключ</h3>
-            <p class="bundle-card__subtitle">Идеальный стартовый набор, чтобы познакомиться с брендом</p>
+            <div class="bundle-card__badge" data-i18n="bun3_badge">На весь цикл</div>
+            <h3 class="bundle-card__title" data-i18n="bun3_title">Цикл под ключ</h3>
+            <p class="bundle-card__subtitle" data-i18n="bun3_sub">Идеальный стартовый набор, чтобы познакомиться с брендом</p>
             <ul class="bundle-card__list">
-              <li>Дневные 245 мм — 1 упаковка (8 шт)</li>
-              <li>Ночные 340 мм — 1 упаковка (6 шт)</li>
-              <li>Ежедневные с полынью — 1 упаковка (20 шт)</li>
+              <li data-i18n="bun3_li1">Дневные 245 мм — 1 упаковка (8 шт)</li>
+              <li data-i18n="bun3_li2">Ночные 340 мм — 1 упаковка (6 шт)</li>
+              <li data-i18n="bun3_li3">Ежедневные с полынью — 1 упаковка (20 шт)</li>
             </ul>
             <div class="bundle-card__pricing">
               <div>
                 <span class="old-price">3 330 ₸</span>
                 <strong class="new-price">2 990 ₸</strong>
               </div>
-              <span class="save-badge">Выгода 340 ₸</span>
+              <span class="save-badge" data-i18n="bun3_save">Выгода 340 ₸</span>
             </div>
             <a
               href="https://kaspi.kz/shop/p/coco-s-prokladki-premium-8-sht-164665176/?c=750000000"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--secondary btn--block"
+              class="btn btn--secondary btn--block" data-i18n="order_kaspi"
             >
               Заказать на Kaspi
             </a>
           </article>
 
           <article class="bundle-card reveal">
-            <div class="bundle-card__badge">Максимальная выгода</div>
-            <h3 class="bundle-card__title">Запас на 3 месяца</h3>
-            <p class="bundle-card__subtitle">Удобно купить один раз и забыть о походах в магазин</p>
+            <div class="bundle-card__badge" data-i18n="bun4_badge">Максимальная выгода</div>
+            <h3 class="bundle-card__title" data-i18n="bun4_title">Запас на 3 месяца</h3>
+            <p class="bundle-card__subtitle" data-i18n="bun4_sub">Удобно купить один раз и забыть о походах в магазин</p>
             <ul class="bundle-card__list">
-              <li>Дневные 245 мм — 3 упаковки</li>
-              <li>Ночные 340 мм — 2 упаковки</li>
-              <li>Ежедневные 155 мм — 2 упаковки</li>
+              <li data-i18n="bun4_li1">Дневные 245 мм — 3 упаковки</li>
+              <li data-i18n="bun4_li2">Ночные 340 мм — 2 упаковки</li>
+              <li data-i18n="bun4_li3">Ежедневные 155 мм — 2 упаковки</li>
             </ul>
             <div class="bundle-card__pricing">
               <div>
                 <span class="old-price">7 800 ₸</span>
                 <strong class="new-price">6 990 ₸</strong>
               </div>
-              <span class="save-badge">Выгода 810 ₸</span>
+              <span class="save-badge" data-i18n="bun4_save">Выгода 810 ₸</span>
             </div>
             <a
               href="https://kaspi.kz/shop/search/?text=CoCo%27s+%D0%BF%D1%80%D0%BE%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--secondary btn--block"
+              class="btn btn--secondary btn--block" data-i18n="order_kaspi"
             >
               Заказать на Kaspi
             </a>
@@ -494,10 +508,10 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Технологии и состав</p>
-            <h2 class="section-title">Безопасный и экологичный комфорт</h2>
+            <p class="section-kicker" data-i18n="com_kicker">Технологии и состав</p>
+            <h2 class="section-title" data-i18n="com_title">Безопасный и экологичный комфорт</h2>
           </div>
-          <p class="section-note">
+          <p class="section-note" data-i18n="com_note">
             Решаем главные проблемы обычных прокладок: никакого зуда, скручивания, химического запаха и протеканий.
           </p>
         </div>
@@ -505,24 +519,24 @@
         <div class="pillars-grid">
           <article class="pillar-card reveal">
             <div class="pillar-icon" aria-hidden="true">01</div>
-            <h3>100% медицинский хлопок</h3>
-            <p>
+            <h3 data-i18n="com_p1_t">100% медицинский хлопок</h3>
+            <p data-i18n="com_p1_d">
               Используем обезжиренный медицинский хлопок без хлорного отбеливания и синтетических отдушек — мягкий даже для кожи после родов и при аллергии.
             </p>
           </article>
 
           <article class="pillar-card reveal">
             <div class="pillar-icon" aria-hidden="true">02</div>
-            <h3>Мгновенная впитываемость SAP</h3>
-            <p>
+            <h3 data-i18n="com_p2_t">Мгновенная впитываемость SAP</h3>
+            <p data-i18n="com_p2_d">
               Суперабсорбент нового поколения равномерно распределяет влагу и запирает запах внутри, сохраняя поверхность сухой до 8 часов.
             </p>
           </article>
 
           <article class="pillar-card reveal">
             <div class="pillar-icon" aria-hidden="true">03</div>
-            <h3>Ультратонкость 1 мм и дышащий слой</h3>
-            <p>
+            <h3 data-i18n="com_p3_t">Ультратонкость 1 мм и дышащий слой</h3>
+            <p data-i18n="com_p3_d">
               Мембрана с микропорами пропускает воздух и исключает «парниковый эффект». Широкая клеевая полоса надёжно держится в движении.
             </p>
           </article>
@@ -531,31 +545,31 @@
         <!-- 9 Levels of Protection Interactive Strip -->
         <div class="layers-box reveal">
           <div class="layers-box__header">
-            <h3>Структура CoCo’s: 9 уровней защиты</h3>
-            <p>Нажмите на любой слой, чтобы узнать, как он работает</p>
+            <h3 data-i18n="layers_title">Структура CoCo’s: 9 уровней защиты</h3>
+            <p data-i18n="layers_hint">Нажмите на любой слой, чтобы узнать, как он работает</p>
           </div>
           <div class="layers-layout">
             <ol class="layers-list" id="layers-list">
-              <li><button type="button" class="layer-btn is-active" data-layer="0"><span>01</span> Хлопковый антибактериальный верхний слой</button></li>
-              <li><button type="button" class="layer-btn" data-layer="1"><span>02</span> Безворсовая защитная обёртка</button></li>
-              <li><button type="button" class="layer-btn" data-layer="2"><span>03</span> Слой быстрого проникновения</button></li>
-              <li><button type="button" class="layer-btn" data-layer="3"><span>04</span> Обезжиренный хлопок + SAP-абсорбент</button></li>
-              <li><button type="button" class="layer-btn" data-layer="4"><span>05</span> Медицинский хлопок + SAP-ядро</button></li>
-              <li><button type="button" class="layer-btn" data-layer="5"><span>06</span> Дополнительный фиксирующий слой SAP</button></li>
-              <li><button type="button" class="layer-btn" data-layer="6"><span>07</span> Слой быстрого впитывания и отвода</button></li>
-              <li><button type="button" class="layer-btn" data-layer="7"><span>08</span> Нижняя безворсовая защитная обёртка</button></li>
-              <li><button type="button" class="layer-btn" data-layer="8"><span>09</span> Дышащая мембрана с микропорами</button></li>
+              <li><button type="button" class="layer-btn is-active" data-layer="0"><span>01</span> <span data-i18n="layer_btn_0">Хлопковый антибактериальный верхний слой</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="1"><span>02</span> <span data-i18n="layer_btn_1">Безворсовая защитная обёртка</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="2"><span>03</span> <span data-i18n="layer_btn_2">Слой быстрого проникновения</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="3"><span>04</span> <span data-i18n="layer_btn_3">Обезжиренный хлопок + SAP-абсорбент</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="4"><span>05</span> <span data-i18n="layer_btn_4">Медицинский хлопок + SAP-ядро</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="5"><span>06</span> <span data-i18n="layer_btn_5">Дополнительный фиксирующий слой SAP</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="6"><span>07</span> <span data-i18n="layer_btn_6">Слой быстрого впитывания и отвода</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="7"><span>08</span> <span data-i18n="layer_btn_7">Нижняя безворсовая защитная обёртка</span></button></li>
+              <li><button type="button" class="layer-btn" data-layer="8"><span>09</span> <span data-i18n="layer_btn_8">Дышащая мембрана с микропорами</span></button></li>
             </ol>
             <div class="layer-detail" id="layer-detail" aria-live="polite">
-              <span class="layer-detail__num">Слой 01 из 09</span>
-              <h4 class="layer-detail__title">Хлопковый мягкий антибактериальный слой</h4>
-              <p class="layer-detail__text">
+              <span class="layer-detail__num" data-i18n="layer0_num">Слой 01 из 09</span>
+              <h4 class="layer-detail__title" data-i18n="layer0_title">Хлопковый мягкий антибактериальный слой</h4>
+              <p class="layer-detail__text" data-i18n="layer0_text">
                 Непосредственно соприкасается с кожей. Изготовлен из 100% обезжиренного медицинского хлопка, не натирает, не вызывает зуда и раздражений даже при повышенной чувствительности.
               </p>
               <div class="layer-detail__meta">
-                <span>0% хлора</span>
-                <span>0% отдушек</span>
-                <span>Гипоаллергенно</span>
+                <span data-i18n="layer0_t1">0% хлора</span>
+                <span data-i18n="layer0_t2">0% отдушек</span>
+                <span data-i18n="layer0_t3">Гипоаллергенно</span>
               </div>
             </div>
           </div>
@@ -568,10 +582,10 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Подтверждённая безопасность</p>
-            <h2 class="section-title">Международные сертификаты качества</h2>
+            <p class="section-kicker" data-i18n="cert_kicker">Подтверждённая безопасность</p>
+            <h2 class="section-title" data-i18n="cert_title">Международные сертификаты качества</h2>
           </div>
-          <p class="section-note">
+          <p class="section-note" data-i18n="cert_note">
             Нажмите на любой документ, чтобы открыть оригинал в полном размере.
           </p>
         </div>
@@ -586,7 +600,7 @@
               aria-label="Открыть сертификат СГР ЕАЭС"
             >
               <img src="/landing/assets/certs/cert-sgr.jpg" alt="Свидетельство о государственной регистрации ЕАЭС CoCo's" loading="lazy" />
-              <span class="cert-zoom">Увеличить</span>
+              <span class="cert-zoom" data-i18n="cert_zoom">Увеличить</span>
             </button>
             <div class="cert-card__body">
               <span class="cert-badge">ЕАЭС · Бессрочное</span>
@@ -604,7 +618,7 @@
               aria-label="Открыть сертификат FDA США"
             >
               <img src="/landing/assets/certs/cert-fda.jpg" alt="Регистрация FDA США для продукции CoCo's" loading="lazy" />
-              <span class="cert-zoom">Увеличить</span>
+              <span class="cert-zoom" data-i18n="cert_zoom">Увеличить</span>
             </button>
             <div class="cert-card__body">
               <span class="cert-badge">США · Medical Device</span>
@@ -622,7 +636,7 @@
               aria-label="Открыть протокол испытаний SGS"
             >
               <img src="/landing/assets/certs/cert-sgs.jpg" alt="Протокол лабораторных испытаний SGS CoCo's" loading="lazy" />
-              <span class="cert-zoom">Увеличить</span>
+              <span class="cert-zoom" data-i18n="cert_zoom">Увеличить</span>
             </button>
             <div class="cert-card__body">
               <span class="cert-badge">Швейцария · + CE Европа</span>
@@ -639,14 +653,15 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Рейтинг 5.0 из 5.0 на Kaspi</p>
-            <h2 class="section-title">Истории наших клиентов</h2>
+            <p class="section-kicker" data-i18n="rev_kicker">Рейтинг 5.0 из 5.0 на Kaspi</p>
+            <h2 class="section-title" data-i18n="rev_title">Истории наших клиентов</h2>
           </div>
           <a
             href="https://kaspi.kz/shop/search/?text=CoCo%27s+%D0%BF%D1%80%D0%BE%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B8"
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn--secondary"
+            data-i18n="rev_link"
           >
             Отзывы на Kaspi →
           </a>
@@ -727,16 +742,16 @@
       <div class="container faq-container">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Ответы на вопросы</p>
-            <h2 class="section-title" id="faq-heading">Частые вопросы о CoCo’s</h2>
+            <p class="section-kicker" data-i18n="faq_kicker">Ответы на вопросы</p>
+            <h2 class="section-title" id="faq-heading" data-i18n="faq_title">Частые вопросы о CoCo’s</h2>
           </div>
         </div>
 
         <div class="accordion">
           <details open>
-            <summary>Чем прокладки CoCo’s отличаются от обычных прокладок из супермаркета?</summary>
+            <summary data-i18n="faq_q1">Чем прокладки CoCo’s отличаются от обычных прокладок из супермаркета?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a1">
                 Верхний слой CoCo’s изготовлен из 100% обезжиренного медицинского хлопка без хлорного отбеливания и синтетической сеточки.
                 Они ультратонкие (1 мм), не скатываются в вату, не создают «парникового эффекта» и подходят для чувствительной кожи и послеродового периода.
               </p>
@@ -744,9 +759,9 @@
           </details>
 
           <details>
-            <summary>Что входит в послеродовой набор CoCo’s в роддом?</summary>
+            <summary data-i18n="faq_q2">Что входит в послеродовой набор CoCo’s в роддом?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a2">
                 В базовый послеродовой набор за 3 500 ₸ входят 3 одноразовых послеродовых трусов размера XL и 2 подгузника для взрослых — на схватки и первые дни после родов.
                 В расширенный набор «Сумка в роддом» за 5 490 ₸ дополнительно входят 2 пачки ночных прокладок 420 мм и 1 пачка ночных 340 мм.
               </p>
@@ -754,36 +769,36 @@
           </details>
 
           <details>
-            <summary>Насколько надёжны ночные прокладки 420 мм?</summary>
+            <summary data-i18n="faq_q3">Насколько надёжны ночные прокладки 420 мм?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a3">
                 420 мм — одна из самых длинных прокладок на рынке Казахстана (7 капель). Благодаря 9 уровням защиты, суперабсорбенту SAP и широким крылышкам она защищает до 8 часов без протеканий в любом положении во сне.
               </p>
             </div>
           </details>
 
           <details>
-            <summary>Есть ли запах у прокладок CoCo’s?</summary>
+            <summary data-i18n="faq_q4">Есть ли запах у прокладок CoCo’s?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a4">
                 Дневные, ночные прокладки и послеродовые трусики полностью без ароматизаторов (0% химических отдушек). В линейке ежедневок 155 мм используется деликатный натуральный экстракт полыни для свежести.
               </p>
             </div>
           </details>
 
           <details>
-            <summary>Как быстро приходит заказ и в какой упаковке?</summary>
+            <summary data-i18n="faq_q5">Как быстро приходит заказ и в какой упаковке?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a5">
                 Заказать можно напрямую через Kaspi Магазин с быстрой доставкой по всему Казахстану (Алматы, Астана, Шымкент и регионы) в постамат или курьером. Заказы упаковываются аккуратно, чтобы пачки приходили целыми.
               </p>
             </div>
           </details>
 
           <details>
-            <summary>Можно ли стать оптовым партнёром или дистрибьютором?</summary>
+            <summary data-i18n="faq_q6">Можно ли стать оптовым партнёром или дистрибьютором?</summary>
             <div class="faq-answer">
-              <p>
+              <p data-i18n="faq_a6">
                 Да! Мы сотрудничаем с аптеками, магазинами товаров для мам, клиниками, роддомами и региональными дистрибьюторами. Нажмите «Стать партнёром» в шапке или внизу страницы, и мы пришлём оптовый прайс и пакет сертификатов.
               </p>
             </div>
@@ -802,7 +817,7 @@
                 <span class="brand-logo__mark" aria-hidden="true">✿</span>
                 <span class="brand-logo__text">CoCo’s</span>
               </a>
-              <p class="footer-tagline">
+              <p class="footer-tagline" data-i18n-html="foot_tagline">
                 Мягкая хлопковая защита для мамы.<br />
                 С роддома и каждый месяц после.
               </p>
@@ -812,29 +827,30 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn--primary"
+                  data-i18n="buy_kaspi_shop"
                 >
                   Купить на Kaspi Магазин
                 </a>
-                <button type="button" class="btn btn--footer-outline" data-partner-link="1">
+                <button type="button" class="btn btn--footer-outline" data-partner-link="1" data-i18n="become_partner">
                   Стать партнёром
                 </button>
               </div>
             </div>
 
             <div class="footer-links-col">
-              <h4>Навигация</h4>
+              <h4 data-i18n="foot_nav">Навигация</h4>
               <ul>
-                <li><a href="#catalog">Каталог продукции</a></li>
-                <li><a href="#bundles">Наборы в роддом</a></li>
-                <li><a href="#comfort">9 уровней защиты</a></li>
-                <li><a href="#certificates">Сертификаты качества</a></li>
-                <li><a href="#reviews">Отзывы покупательниц</a></li>
-                <li><a href="#faq">Частые вопросы (FAQ)</a></li>
+                <li><a href="#catalog" data-i18n="foot_nav1">Каталог продукции</a></li>
+                <li><a href="#bundles" data-i18n="foot_nav2">Наборы в роддом</a></li>
+                <li><a href="#comfort" data-i18n="foot_nav3">9 уровней защиты</a></li>
+                <li><a href="#certificates" data-i18n="foot_nav4">Сертификаты качества</a></li>
+                <li><a href="#reviews" data-i18n="foot_nav5">Отзывы покупательниц</a></li>
+                <li><a href="#faq" data-i18n="foot_nav6">Частые вопросы (FAQ)</a></li>
               </ul>
             </div>
 
             <div class="footer-links-col">
-              <h4>Контакты и реквизиты</h4>
+              <h4 data-i18n="foot_contacts">Контакты и реквизиты</h4>
               <ul class="footer-contacts">
                 <li><strong>ТОО «CoCo’s»</strong> · ИП «РАХМЕТОВА Г.К.»</li>
                 <li>г. Алматы, мкр. Айгерим-1, ул. Байтенова, 109</li>
@@ -845,7 +861,7 @@
                   </a>
                 </li>
                 <li>
-                  <button type="button" class="link-btn" data-partner-link="1">
+                  <button type="button" class="link-btn" data-partner-link="1" data-i18n="foot_opt">
                     Оставить заявку на опт / сотрудничество
                   </button>
                 </li>
@@ -854,7 +870,7 @@
           </div>
 
           <div class="footer-bottom">
-            <span>© 2026 CoCo’s Kazakhstan. Все права защищены.</span>
+            <span data-i18n="foot_copy">© 2026 CoCo’s Kazakhstan. Все права защищены.</span>
             <span>СГР ЕАЭС · FDA · SGS · CE</span>
           </div>
         </div>
@@ -870,6 +886,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="floating-item"
+        data-i18n="float_kaspi"
       >
         Kaspi Магазин
       </a>
@@ -881,7 +898,7 @@
       >
         Instagram @cocos.kaz
       </a>
-      <button type="button" class="floating-item" data-partner-link="1">
+      <button type="button" class="floating-item" data-partner-link="1" data-i18n="become_partner">
         Стать партнёром
       </button>
     </div>
@@ -890,6 +907,7 @@
       class="floating-trigger"
       id="floating-trigger"
       aria-label="Связаться с CoCo's"
+      data-i18n-aria="float_contact"
       aria-expanded="false"
       aria-controls="floating-menu"
     >
@@ -904,40 +922,40 @@
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <h1 id="partner-dialog-title" class="modal-title">Оставьте заявку</h1>
-          <p class="modal-subtitle">Мы свяжемся с вами в ближайшее время и пришлём прайс и сертификаты CoCo’s</p>
+          <h1 id="partner-dialog-title" class="modal-title" data-i18n="modal_title">Оставьте заявку</h1>
+          <p class="modal-subtitle" data-i18n="modal_sub">Мы свяжемся с вами в ближайшее время и пришлём прайс и сертификаты CoCo’s</p>
         </div>
-        <button type="button" class="modal-close" data-close-dialog aria-label="Закрыть окно">✕</button>
+        <button type="button" class="modal-close" data-close-dialog aria-label="Закрыть окно" data-i18n-aria="modal_close">✕</button>
       </div>
 
       <form id="partner-form" class="partner-form" novalidate>
         <div class="form-field">
-          <label for="partner-name">Ваше имя</label>
-          <input id="partner-name" name="name" type="text" autocomplete="name" placeholder="Как вас зовут?" required autofocus />
+          <label for="partner-name" data-i18n="modal_name">Ваше имя</label>
+          <input id="partner-name" name="name" type="text" autocomplete="name" placeholder="Как вас зовут?" data-i18n-placeholder="modal_name_ph" required autofocus />
         </div>
         <div class="form-field">
-          <label for="partner-phone">Ваш телефон</label>
+          <label for="partner-phone" data-i18n="modal_phone">Ваш телефон</label>
           <input id="partner-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (700) 000-00-00" required />
         </div>
         <div class="form-field">
-          <label for="partner-email">Ваш email</label>
+          <label for="partner-email" data-i18n="modal_email">Ваш email</label>
           <input id="partner-email" name="email" type="email" autocomplete="email" placeholder="name@company.kz" required />
         </div>
         <div class="form-field">
-          <label for="partner-type">Формат сотрудничества</label>
+          <label for="partner-type" data-i18n="modal_type">Формат сотрудничества</label>
           <select id="partner-type" name="type">
-            <option value="wholesale">Оптовые закупки / аптека / магазин</option>
-            <option value="clinic">Роддом / клиника / курсы для мам</option>
-            <option value="ugc">UGC-креатор / блогер-коллаборация</option>
-            <option value="other">Другой вопрос</option>
+            <option value="wholesale" data-i18n="modal_type1">Оптовые закупки / аптека / магазин</option>
+            <option value="clinic" data-i18n="modal_type2">Роддом / клиника / курсы для мам</option>
+            <option value="ugc" data-i18n="modal_type3">UGC-креатор / блогер-коллаборация</option>
+            <option value="other" data-i18n="modal_type4">Другой вопрос</option>
           </select>
         </div>
         <label class="form-checkbox">
           <input type="checkbox" name="consent" required checked />
-          <span>Я согласен(на) на обработку контактных данных для обратной связи</span>
+          <span data-i18n="modal_consent">Я согласен(на) на обработку контактных данных для обратной связи</span>
         </label>
         <p class="form-status" id="form-status" aria-live="polite"></p>
-        <button type="submit" class="btn btn--primary btn--block btn--lg">Отправить заявку</button>
+        <button type="submit" class="btn btn--primary btn--block btn--lg" data-i18n="modal_submit">Отправить заявку</button>
       </form>
     </div>
   </dialog>
@@ -946,7 +964,7 @@
   <dialog id="cert-dialog" class="modal-dialog modal-dialog--wide" closedby="any" aria-labelledby="cert-dialog-title">
     <div class="modal-box modal-box--cert">
       <div class="modal-header">
-        <h1 id="cert-dialog-title" class="modal-title modal-title--sm">Сертификат качества</h1>
+        <h1 id="cert-dialog-title" class="modal-title modal-title--sm" data-i18n="cert_dialog">Сертификат качества</h1>
         <button type="button" class="modal-close" data-close-dialog aria-label="Закрыть просмотр сертификата">✕</button>
       </div>
       <div class="cert-lightbox-body">

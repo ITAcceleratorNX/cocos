@@ -3,13 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SiteHeader } from "@/components/SiteHeader";
+import { StoreHeader } from "@/components/storefront/StoreHeader";
+import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { useI18n } from "@/components/I18nProvider";
+import "@/app/storefront.css";
 
 type IdKind = "phone" | "email";
 
 export default function RecoverPasswordPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [idKind, setIdKind] = useState<IdKind>("phone");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -34,17 +38,17 @@ export default function RecoverPasswordPage() {
         body: JSON.stringify(identity),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error("Клиент не найден");
+      if (!res.ok) throw new Error(t("recover_not_found"));
       setStep("reset");
       setHint(
         data.code
-          ? `Код: ${data.code}`
+          ? t("recover_code_dev", { code: data.code })
           : data.channel === "email"
-            ? "Код отправлен на email"
-            : "Код отправлен в SMS",
+            ? t("recover_code_email")
+            : t("recover_code_sms"),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка");
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -53,11 +57,11 @@ export default function RecoverPasswordPage() {
   async function resetPassword(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 6) {
-      setError("Пароль минимум 6 символов");
+      setError(t("partner_err_password_short"));
       return;
     }
     if (password !== password2) {
-      setError("Пароли не совпадают");
+      setError(t("partner_err_password_mismatch"));
       return;
     }
     setLoading(true);
@@ -70,64 +74,63 @@ export default function RecoverPasswordPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error === "invalid_code" ? "Неверный код" : "Ошибка");
+        throw new Error(data.error === "invalid_code" ? t("recover_invalid_code") : t("error"));
       }
       router.push("/cabinet");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка");
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <SiteHeader />
-      <main className="auth-shell">
-        <div className="container-narrow">
-          <div className="panel form-stack">
-            <div>
-              <p className="eyebrow">Кабинет</p>
-              <h1 className="panel-title">Восстановление пароля</h1>
-              <p className="panel-subtitle">SMS или email с кодом — только для сброса пароля</p>
-            </div>
+    <div className="storefront">
+      <StoreHeader />
+      <main className="sf-auth">
+        <div className="sf-container">
+          <div className="sf-auth-card">
+            <p className="sf-kicker">{t("recover_eyebrow")}</p>
+            <h1>{t("recover_title")}</h1>
+            <p className="sf-note">{t("recover_subtitle")}</p>
 
             {step === "id" ? (
-              <form onSubmit={requestCode} className="form-stack">
-                <div style={{ display: "flex", gap: 8 }}>
+              <form onSubmit={requestCode}>
+                <div className="sf-tabs">
                   <button
                     type="button"
-                    className={`btn btn-sm ${idKind === "phone" ? "btn-primary" : "btn-ghost"}`}
+                    className={`sf-btn sf-btn--sm ${idKind === "phone" ? "sf-btn--primary" : "sf-btn--secondary"}`}
                     onClick={() => setIdKind("phone")}
                   >
-                    Телефон
+                    {t("login_phone")}
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${idKind === "email" ? "btn-primary" : "btn-ghost"}`}
+                    className={`sf-btn sf-btn--sm ${idKind === "email" ? "sf-btn--primary" : "sf-btn--secondary"}`}
                     onClick={() => setIdKind("email")}
                   >
-                    Email
+                    {t("login_email")}
                   </button>
                 </div>
                 {idKind === "phone" ? (
-                  <div className="form-field">
-                    <label htmlFor="phone">Телефон</label>
+                  <div className="sf-field">
+                    <label htmlFor="phone">{t("login_phone")}</label>
                     <PhoneInput
                       id="phone"
                       value={phone}
                       onChange={setPhone}
                       placeholder="+77001234567"
                       required
+                      className="sf-input"
                     />
                   </div>
                 ) : (
-                  <div className="form-field">
-                    <label htmlFor="email">Email</label>
+                  <div className="sf-field">
+                    <label htmlFor="email">{t("login_email")}</label>
                     <input
                       id="email"
-                      className="input"
+                      className="sf-input"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -135,33 +138,37 @@ export default function RecoverPasswordPage() {
                     />
                   </div>
                 )}
-                {error && <p className="form-error">{error}</p>}
-                <button className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? "Отправляем…" : "Получить код"}
+                {error && <p className="sf-error">{error}</p>}
+                <button
+                  className="sf-btn sf-btn--primary sf-btn--block"
+                  style={{ marginTop: 16 }}
+                  disabled={loading}
+                >
+                  {loading ? t("recover_sending") : t("recover_send_code")}
                 </button>
-                <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: "0.85rem" }}>
-                  <Link href="/cabinet/login">Назад ко входу</Link>
+                <p className="sf-note" style={{ textAlign: "center", marginTop: 14 }}>
+                  <Link href="/cabinet/login">{t("recover_back_login")}</Link>
                 </p>
               </form>
             ) : (
-              <form onSubmit={resetPassword} className="form-stack">
-                {hint && <p className="form-ok">{hint}</p>}
-                <div className="form-field">
-                  <label htmlFor="code">Код</label>
+              <form onSubmit={resetPassword}>
+                {hint && <p className="sf-ok">{hint}</p>}
+                <div className="sf-field">
+                  <label htmlFor="code">{t("recover_code")}</label>
                   <input
                     id="code"
-                    className="input"
+                    className={`sf-input ${error ? "is-error" : ""}`}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     required
                     inputMode="numeric"
                   />
                 </div>
-                <div className="form-field">
-                  <label htmlFor="password">Новый пароль</label>
+                <div className="sf-field">
+                  <label htmlFor="password">{t("recover_new_password")}</label>
                   <input
                     id="password"
-                    className="input"
+                    className="sf-input"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -169,11 +176,11 @@ export default function RecoverPasswordPage() {
                     required
                   />
                 </div>
-                <div className="form-field">
-                  <label htmlFor="password2">Ещё раз</label>
+                <div className="sf-field">
+                  <label htmlFor="password2">{t("recover_new_password2")}</label>
                   <input
                     id="password2"
-                    className="input"
+                    className="sf-input"
                     type="password"
                     value={password2}
                     onChange={(e) => setPassword2(e.target.value)}
@@ -181,25 +188,31 @@ export default function RecoverPasswordPage() {
                     required
                   />
                 </div>
-                {error && <p className="form-error">{error}</p>}
-                <button className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? "Сохраняем…" : "Сменить пароль"}
+                {error && <p className="sf-error">{error}</p>}
+                <button
+                  className="sf-btn sf-btn--primary sf-btn--block"
+                  style={{ marginTop: 16 }}
+                  disabled={loading}
+                >
+                  {loading ? t("recover_saving") : t("recover_submit")}
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-block"
+                  className="sf-btn sf-btn--ghost sf-btn--block"
+                  style={{ marginTop: 8 }}
                   onClick={() => {
                     setStep("id");
                     setError(null);
                   }}
                 >
-                  Назад
+                  {t("recover_back")}
                 </button>
               </form>
             )}
           </div>
         </div>
       </main>
-    </>
+      <StoreFooter />
+    </div>
   );
 }

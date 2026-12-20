@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 async function copyText(value: string) {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -23,7 +24,8 @@ async function copyText(value: string) {
   document.body.removeChild(ta);
 }
 
-export function CopyLinkButton({ value, label = "Копировать" }: { value: string; label?: string }) {
+export function CopyLinkButton({ value, label }: { value: string; label?: string }) {
+  const { t } = useI18n();
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState(false);
 
@@ -46,7 +48,7 @@ export function CopyLinkButton({ value, label = "Копировать" }: { valu
       style={{ padding: "0.35rem 0.7rem", fontSize: "0.8rem", flexShrink: 0 }}
       onClick={copy}
     >
-      {err ? "Ошибка" : ok ? "Скопировано" : label}
+      {err ? t("error") : ok ? t("cabinet_copied") : label || t("cabinet_copy")}
     </button>
   );
 }

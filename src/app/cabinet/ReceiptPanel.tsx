@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CLAIM_STATUS_RU, OCR_STATUS_RU } from "@/lib/receipts/labels";
+import { claimStatusLabel, ocrStatusLabel } from "@/lib/receipts/labels";
 import { receiptErrorMessage } from "@/lib/receipts/errors";
 import { Select } from "@/components/ui/Select";
+import { useI18n } from "@/components/I18nProvider";
 
 const ACCEPT = new Set(["application/pdf", "image/jpeg", "image/jpg", "image/png"]);
 const ACCEPT_ATTR = "application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png";
@@ -16,7 +17,6 @@ function pickReceiptFile(list: FileList | File[] | null): File | null {
   if (!ACCEPT.has(type) && !byExt) return null;
   return file;
 }
-
 
 type Product = { id: string; name: string };
 type EventOpt = { id: string; label: string };
@@ -41,6 +41,8 @@ export function ReceiptPanel({
   products: Product[];
   events: EventOpt[];
 }) {
+  const { t, locale } = useI18n();
+  const dateLocale = locale === "kk" ? "kk-KZ" : "ru-KZ";
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -76,7 +78,7 @@ export function ReceiptPanel({
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) {
-      setError("Выберите файл PDF, JPG или PNG");
+      setError(t("receipts_pick_file"));
       return;
     }
     setLoading(true);
@@ -90,17 +92,13 @@ export function ReceiptPanel({
       const res = await fetch("/api/receipts", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(receiptErrorMessage(data.error, "Ошибка загрузки"));
+        throw new Error(receiptErrorMessage(data.error, t("error")));
       }
-      setOk(
-        data.duplicateWarning
-          ? "Заявка отправлена. Внимание: похожий чек уже есть в системе."
-          : "Чек отправлен на проверку",
-      );
+      setOk(data.duplicateWarning ? t("receipts_ok_dup") : t("receipts_ok"));
       assignFile(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка");
+      setError(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -112,7 +110,7 @@ export function ReceiptPanel({
     setDragging(false);
     const next = pickReceiptFile(e.dataTransfer.files);
     if (!next) {
-      setError("Допустимы только PDF, JPG, PNG");
+      setError(t("receipts_bad_type"));
       return;
     }
     assignFile(next);
@@ -120,15 +118,15 @@ export function ReceiptPanel({
 
   return (
     <section className="panel">
-      <h2 className="section-title">Подтверждение покупок</h2>
+      <h2 className="section-title">{t("receipts_title")}</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Прикрепите чек или скрин из Kaspi (PDF / JPG / PNG). Админ проверит и начислит бонус.
+        {t("receipts_hint")}
       </p>
 
       <form onSubmit={onSubmit} className="form-stack" style={{ marginBottom: "1.25rem" }}>
         <div className="form-grid">
           <div className="form-field">
-            <label htmlFor="productId">Товар</label>
+            <label htmlFor="productId">{t("receipts_product")}</label>
             <Select
               id="productId"
               value={productId}
@@ -138,12 +136,12 @@ export function ReceiptPanel({
             />
           </div>
           <div className="form-field">
-            <label htmlFor="eventId">Переход в Kaspi (необязательно)</label>
+            <label htmlFor="eventId">{t("receipts_event")}</label>
             <Select
               id="eventId"
               value={referralEventId}
               options={[
-                { value: "", label: "—" },
+                { value: "", label: t("receipts_none") },
                 ...events.map((ev) => ({ value: ev.id, label: ev.label })),
               ]}
               onChange={setReferralEventId}
@@ -152,7 +150,7 @@ export function ReceiptPanel({
         </div>
         <div className="form-field">
           <span className="label" id={`${inputId}-label`}>
-            Файл чека
+            {t("receipts_file")}
           </span>
           <input
             ref={inputRef}
@@ -164,7 +162,7 @@ export function ReceiptPanel({
             onChange={(e) => {
               const next = pickReceiptFile(e.target.files);
               if (!next && e.target.files?.length) {
-                setError("Допустимы только PDF, JPG, PNG");
+                setError(t("receipts_bad_type"));
                 e.target.value = "";
                 return;
               }
@@ -223,7 +221,7 @@ export function ReceiptPanel({
               <>
                 <p className="dropzone__title">{file.name}</p>
                 <p id={`${inputId}-hint`} className="dropzone__hint">
-                  {Math.round(file.size / 1024)} КБ · нажмите или перетащите, чтобы заменить
+                  {Math.round(file.size / 1024)} {t("receipts_drop_replace")}
                 </p>
                 <button
                   type="button"
@@ -233,14 +231,14 @@ export function ReceiptPanel({
                     assignFile(null);
                   }}
                 >
-                  Убрать файл
+                  {t("receipts_remove_file")}
                 </button>
               </>
             ) : (
               <>
-                <p className="dropzone__title">Перетащите чек сюда</p>
+                <p className="dropzone__title">{t("receipts_drop_title")}</p>
                 <p id={`${inputId}-hint`} className="dropzone__hint">
-                  или нажмите, чтобы выбрать PDF / JPG / PNG
+                  {t("receipts_drop_hint")}
                 </p>
               </>
             )}
@@ -249,27 +247,27 @@ export function ReceiptPanel({
         {error && <p className="form-error">{error}</p>}
         {ok && <p className="form-ok">{ok}</p>}
         <button type="submit" className="btn btn-primary" disabled={loading || !productId}>
-          {loading ? "Загружаем и распознаём…" : "Прикрепить чек"}
+          {loading ? t("receipts_submitting") : t("receipts_submit")}
         </button>
       </form>
 
       <h3 className="section-title" style={{ fontSize: "1.05rem" }}>
-        Мои заявки
+        {t("receipts_my")}
       </h3>
       {claims.length === 0 ? (
-        <p className="muted">Пока нет загруженных чеков.</p>
+        <p className="muted">{t("receipts_empty")}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Дата покупки</th>
-                <th>Товар</th>
-                <th>Сумма</th>
-                <th>Чек №</th>
-                <th>Статус</th>
-                <th>OCR</th>
-                <th>Бонус</th>
+                <th>{t("receipts_col_purchase_date")}</th>
+                <th>{t("receipts_product")}</th>
+                <th>{t("receipts_col_sum")}</th>
+                <th>{t("receipts_col_number")}</th>
+                <th>{t("receipts_col_status")}</th>
+                <th>{t("receipts_col_ocr")}</th>
+                <th>{t("receipts_col_bonus")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -278,22 +276,26 @@ export function ReceiptPanel({
                 <tr key={c.id}>
                   <td>
                     {c.purchasedAt
-                      ? new Date(c.purchasedAt).toLocaleString("ru-KZ")
-                      : new Date(c.createdAt).toLocaleString("ru-KZ")}
+                      ? new Date(c.purchasedAt).toLocaleString(dateLocale)
+                      : new Date(c.createdAt).toLocaleString(dateLocale)}
                     {!c.purchasedAt && (
                       <div className="muted" style={{ fontSize: "0.72rem" }}>
-                        загрузка
+                        {t("receipts_upload_label")}
                       </div>
                     )}
                   </td>
-                  <td>{c.product?.name || "—"}</td>
-                  <td>{c.totalKzt != null ? `${c.totalKzt.toLocaleString("ru-KZ")} ₸` : "—"}</td>
-                  <td>{c.receiptNumber || "—"}</td>
+                  <td>{c.product?.name || t("receipts_none")}</td>
                   <td>
-                    <span className="chip">{CLAIM_STATUS_RU[c.status] || c.status}</span>
+                    {c.totalKzt != null
+                      ? `${c.totalKzt.toLocaleString(dateLocale)} ₸`
+                      : t("receipts_none")}
+                  </td>
+                  <td>{c.receiptNumber || t("receipts_none")}</td>
+                  <td>
+                    <span className="chip">{claimStatusLabel(c.status, locale)}</span>
                     {c.duplicateWarning && (
                       <div className="muted" style={{ fontSize: "0.75rem" }}>
-                        возможный дубль
+                        {t("receipts_dup_hint")}
                       </div>
                     )}
                     {c.status === "REJECTED" && c.rejectReason && (
@@ -302,11 +304,11 @@ export function ReceiptPanel({
                       </div>
                     )}
                   </td>
-                  <td>{OCR_STATUS_RU[c.ocrStatus] || c.ocrStatus}</td>
+                  <td>{ocrStatusLabel(c.ocrStatus, locale)}</td>
                   <td>
                     {c.bonusLedger
-                      ? `+${c.bonusLedger.amountKzt.toLocaleString("ru-KZ")} ₸`
-                      : "—"}
+                      ? `+${c.bonusLedger.amountKzt.toLocaleString(dateLocale)} ₸`
+                      : t("receipts_none")}
                   </td>
                   <td>
                     <a
@@ -315,7 +317,7 @@ export function ReceiptPanel({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Чек
+                      {t("receipts_open")}
                     </a>
                   </td>
                 </tr>

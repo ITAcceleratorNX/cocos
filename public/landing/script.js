@@ -2,6 +2,104 @@
   'use strict';
 
   /* --------------------------------------------------------------------------
+     0. i18n (RU / KK) — тексты с /api/i18n, cookie cocos_locale
+     -------------------------------------------------------------------------- */
+  let i18nLocale = 'ru';
+
+  function buildLayers(dict) {
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
+      const tags = [`layer${i}_t1`, `layer${i}_t2`, `layer${i}_t3`]
+        .map((k) => dict[k])
+        .filter(Boolean);
+      return {
+        num: dict[`layer${i}_num`] || '',
+        title: dict[`layer${i}_title`] || '',
+        text: dict[`layer${i}_text`] || '',
+        tags,
+      };
+    });
+  }
+
+  let LAYERS = buildLayers({});
+
+  function applyI18n(dict) {
+    if (!dict) return;
+    LAYERS = buildLayers(dict);
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key && dict[key] != null) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html');
+      if (key && dict[key] != null) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key && dict[key] != null) el.setAttribute('aria-label', dict[key]);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key && dict[key] != null) el.setAttribute('placeholder', dict[key]);
+    });
+
+    // refresh active layer detail if present
+    const active = document.querySelector('#layers-list .layer-btn.is-active');
+    if (active && layerDetail) {
+      const idx = Number(active.dataset.layer);
+      const item = LAYERS[idx];
+      if (item) {
+        layerDetail.querySelector('.layer-detail__num').textContent = item.num;
+        layerDetail.querySelector('.layer-detail__title').textContent = item.title;
+        layerDetail.querySelector('.layer-detail__text').textContent = item.text;
+        const meta = layerDetail.querySelector('.layer-detail__meta');
+        meta.innerHTML = item.tags.map((t) => `<span>${t}</span>`).join('');
+      }
+    }
+  }
+
+  function syncLangButtons(locale) {
+    document.querySelectorAll('.lang-switch [data-locale]').forEach((btn) => {
+      const on = btn.getAttribute('data-locale') === locale;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  async function setLocale(locale) {
+    if (locale !== 'ru' && locale !== 'kk') return;
+    i18nLocale = locale;
+    document.documentElement.lang = locale === 'kk' ? 'kk' : 'ru';
+    syncLangButtons(locale);
+    try {
+      await fetch('/api/locale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale }),
+      });
+      const res = await fetch(`/api/i18n?locale=${locale}`);
+      const data = await res.json();
+      applyI18n(data.messages || {});
+    } catch {
+      // keep UI buttons synced even if network fails
+    }
+  }
+
+  document.querySelectorAll('.lang-switch [data-locale]').forEach((btn) => {
+    btn.addEventListener('click', () => setLocale(btn.getAttribute('data-locale')));
+  });
+
+  fetch('/api/i18n')
+    .then((r) => r.json())
+    .then((data) => {
+      i18nLocale = data.locale === 'kk' ? 'kk' : 'ru';
+      document.documentElement.lang = i18nLocale === 'kk' ? 'kk' : 'ru';
+      syncLangButtons(i18nLocale);
+      applyI18n(data.messages || {});
+    })
+    .catch(() => undefined);
+
+  /* --------------------------------------------------------------------------
      1. Mobile Navigation Toggle
      -------------------------------------------------------------------------- */
   const burgerBtn = document.getElementById('burger-btn');
@@ -78,63 +176,6 @@
   /* --------------------------------------------------------------------------
      3. Interactive 9 Layers of Protection
      -------------------------------------------------------------------------- */
-  const LAYERS = [
-    {
-      num: 'Слой 01 из 09',
-      title: 'Хлопковый мягкий антибактериальный слой',
-      text: 'Непосредственно соприкасается с кожей. Изготовлен из 100% обезжиренного медицинского хлопка, не натирает, не вызывает зуда и раздражений даже при повышенной чувствительности.',
-      tags: ['0% хлора', '0% отдушек', 'Гипоаллергенно'],
-    },
-    {
-      num: 'Слой 02 из 09',
-      title: 'Безворсовая защитная упаковка',
-      text: 'Гигиеничный барьерный слой удерживает волокна внутри и сохраняет идеальную гладкость поверхности при движении.',
-      tags: ['Без ворса', 'Стерильно'],
-    },
-    {
-      num: 'Слой 03 из 09',
-      title: 'Слой быстрого проникновения и распределения',
-      text: 'Мгновенно отводит влагу от поверхности вглубь и равномерно распределяет её по всей длине, предотвращая локальное намокание.',
-      tags: ['Впитывание за 3 сек', 'Сухая поверхность'],
-    },
-    {
-      num: 'Слой 04 из 09',
-      title: 'Обезжиренный хлопок + SAP-абсорбент',
-      text: 'Первый впитывающий контур превращает жидкость в плотный гель и не даёт ей вернуться обратно на поверхность.',
-      tags: ['SAP нового поколения', 'Без протеканий'],
-    },
-    {
-      num: 'Слой 05 из 09',
-      title: 'Медицинский обезжиренный хлопок + SAP-ядро',
-      text: 'Основной удерживающий центр: работает даже в самые обильные дни и ночью (до 8 часов сухости), при этом прокладка остаётся ультратонкой.',
-      tags: ['До 8 часов сухости', 'Толщина 1 мм'],
-    },
-    {
-      num: 'Слой 06 из 09',
-      title: 'Дополнительный слой хлопок + SAP',
-      text: 'Страхует от протеканий при резких движениях, спорте и сне на боку или спине.',
-      tags: ['Защита 360°', 'Не комкается'],
-    },
-    {
-      num: 'Слой 07 из 09',
-      title: 'Слой быстрого впитывания и отвода',
-      text: 'Стабилизирует распределение влаги внутри сердцевины и сохраняет анатомическую форму прокладки.',
-      tags: ['Держит форму', 'Анатомический крой'],
-    },
-    {
-      num: 'Слой 08 из 09',
-      title: 'Нижняя безворсовая бумажная обёртка',
-      text: 'Дополнительная герметичная фиксация абсорбирующего ядра — ничего не сбивается и не скручивается.',
-      tags: ['Надёжная фиксация', 'Без скручивания'],
-    },
-    {
-      num: 'Слой 09 из 09',
-      title: 'Дышащая мембрана с микропорами',
-      text: 'Выпускает тёплый воздух и пар, но не пропускает влагу на бельё. Кожа дышит без «парникового эффекта».',
-      tags: ['Циркуляция воздуха', 'Широкий клей'],
-    },
-  ];
-
   const layerBtns = document.querySelectorAll('#layers-list .layer-btn');
   const layerDetail = document.getElementById('layer-detail');
 

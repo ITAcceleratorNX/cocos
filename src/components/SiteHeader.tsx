@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useI18n } from "@/components/I18nProvider";
 
 export function SiteHeader({
   compact = false,
@@ -10,6 +12,7 @@ export function SiteHeader({
   compact?: boolean;
   authed?: boolean;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -46,14 +49,15 @@ export function SiteHeader({
             ✿
           </span>
           <span className="brand-mark">CoCo’s</span>
-          <span className="brand-tag">Premium Cotton</span>
+          <span className="brand-tag">{t("brand_tag")}</span>
         </Link>
 
-        <nav className="header-nav desktop-nav" aria-label="Навигация">
-          <Link href="/#catalog">Каталог</Link>
+        <nav className="header-nav desktop-nav" aria-label={t("nav_catalog")}>
+          <LanguageSwitcher />
+          <Link href="/#catalog">{t("nav_catalog")}</Link>
           {authed ? (
             <Link href="/cabinet" className="btn btn-primary btn-sm">
-              Кабинет
+              {t("nav_cabinet")}
             </Link>
           ) : (
             <div className="header-account" ref={accountRef}>
@@ -64,7 +68,7 @@ export function SiteHeader({
                 aria-haspopup="menu"
                 onClick={() => setAccountOpen((v) => !v)}
               >
-                Регистрация
+                {t("nav_register")}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
                     d="M6 9l6 6 6-6"
@@ -82,14 +86,14 @@ export function SiteHeader({
                     role="menuitem"
                     onClick={() => setAccountOpen(false)}
                   >
-                    Войти
+                    {t("nav_login")}
                   </Link>
                   <Link
                     href="/partner"
                     role="menuitem"
                     onClick={() => setAccountOpen(false)}
                   >
-                    Регистрация
+                    {t("nav_register")}
                   </Link>
                 </div>
               )}
@@ -97,23 +101,26 @@ export function SiteHeader({
           )}
         </nav>
 
-        <button
-          type="button"
-          className="burger"
-          aria-label={open ? "Закрыть меню" : "Открыть меню"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
+        <div className="header-mobile-tools">
+          <LanguageSwitcher className="lang-switch--compact" />
+          <button
+            type="button"
+            className="burger"
+            aria-label={open ? t("nav_close_menu") : t("nav_open_menu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
 
       {open && (
-        <nav className="mobile-nav container" aria-label="Мобильная навигация">
+        <nav className="mobile-nav container" aria-label={t("nav_open_menu")}>
           <Link href="/#catalog" onClick={() => setOpen(false)}>
-            Каталог
+            {t("nav_catalog")}
           </Link>
           {authed ? (
             <Link
@@ -122,13 +129,13 @@ export function SiteHeader({
               style={{ marginTop: 8 }}
               onClick={() => setOpen(false)}
             >
-              Кабинет
+              {t("nav_cabinet")}
             </Link>
           ) : (
             <div className="mobile-account">
-              <p className="mobile-account__label">Аккаунт</p>
+              <p className="mobile-account__label">{t("nav_account")}</p>
               <Link href="/cabinet/login" onClick={() => setOpen(false)}>
-                Войти
+                {t("nav_login")}
               </Link>
               <Link
                 href="/partner"
@@ -136,7 +143,7 @@ export function SiteHeader({
                 style={{ marginTop: 8 }}
                 onClick={() => setOpen(false)}
               >
-                Регистрация
+                {t("nav_register")}
               </Link>
             </div>
           )}
