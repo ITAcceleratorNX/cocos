@@ -80,7 +80,7 @@ export function Select({
         aria-expanded={open}
         onClick={() => !disabled && setOpen((v) => !v)}
       >
-        <span className={selected ? "" : "ui-select__placeholder"}>{label}</span>
+        <span className={`ui-select__value ${selected ? "" : "ui-select__placeholder"}`.trim()}>{label}</span>
         <span className="ui-select__chevron" aria-hidden />
       </button>
       {open && (

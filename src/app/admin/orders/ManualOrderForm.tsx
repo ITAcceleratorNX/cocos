@@ -54,7 +54,7 @@ export function ManualOrderForm({
       <h2 className="section-title" style={{ margin: 0 }}>
         Добавить заказ вручную
       </h2>
-      <div className="form-grid">
+      <div className="form-grid form-grid--manual-order">
         <div className="form-field">
           <label htmlFor="kaspiId">Kaspi ID</label>
           <input

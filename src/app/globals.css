@@ -385,6 +385,23 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
+.form-grid--manual-order {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .form-grid--manual-order {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .form-grid--manual-order {
+    grid-template-columns: 1fr;
+  }
+}
+
 .stats-grid {
   display: grid;
   gap: 0.75rem;
@@ -1709,6 +1726,7 @@ textarea {
   padding: 0.35rem 0.65rem;
   font-size: 0.85rem;
   border-radius: 10px;
+  min-height: 0;
 }
 
 .ui-select__trigger,
@@ -1720,6 +1738,14 @@ textarea {
   text-align: left;
   cursor: pointer;
   width: 100%;
+  min-height: 3.15rem;
+}
+
+.ui-select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ui-select__trigger:disabled,
@@ -1768,6 +1794,10 @@ textarea {
 }
 
 .ui-select__menu {
+  right: auto;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 2rem));
   max-height: 260px;
   overflow-y: auto;
   padding: 0.35rem;
@@ -1791,6 +1821,7 @@ textarea {
   color: var(--text-main);
   font: inherit;
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 .ui-select__option:hover {
