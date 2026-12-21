@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { StoreHeader } from "@/components/storefront/StoreHeader";
 import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useI18n } from "@/components/I18nProvider";
 import "@/app/storefront.css";
 
@@ -166,26 +167,26 @@ export default function RecoverPasswordPage() {
                 </div>
                 <div className="sf-field">
                   <label htmlFor="password">{t("recover_new_password")}</label>
-                  <input
+                  <PasswordInput
                     id="password"
                     className="sf-input"
-                    type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     minLength={6}
                     required
+                    autoComplete="new-password"
                   />
                 </div>
                 <div className="sf-field">
                   <label htmlFor="password2">{t("recover_new_password2")}</label>
-                  <input
+                  <PasswordInput
                     id="password2"
                     className="sf-input"
-                    type="password"
                     value={password2}
                     onChange={(e) => setPassword2(e.target.value)}
                     minLength={6}
                     required
+                    autoComplete="new-password"
                   />
                 </div>
                 {error && <p className="sf-error">{error}</p>}

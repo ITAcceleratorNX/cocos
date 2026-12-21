@@ -640,19 +640,21 @@
 
 .sf-card__media {
   position: relative;
-  padding: 1.5rem 1rem 0.75rem;
+  padding: 0;
   background: #fff;
   margin: 0.85rem 0.85rem 0;
   border-radius: 18px;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
 
 .sf-card__media img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 68% center;
 }
 
 .sf-card__footer {
@@ -883,10 +885,8 @@
 
 .sf-comfort-head__title {
   margin: 0;
-  max-width: 11ch;
-  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--sf-navy);
 }
 
@@ -1591,6 +1591,40 @@
   border-color: #b42318;
 }
 
+.sf-password {
+  position: relative;
+}
+
+.sf-password .sf-input {
+  padding-right: 2.85rem;
+}
+
+.sf-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sf-muted);
+  cursor: pointer;
+}
+
+.sf-password__toggle:hover,
+.sf-password__toggle:focus-visible {
+  color: var(--sf-navy);
+  outline: none;
+}
+
+.sf-password__toggle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(120, 98, 47, 0.15);
+}
+
 .sf-error {
   color: #b42318;
   font-size: 0.85rem;
@@ -1738,7 +1772,8 @@
 .sf-pdp__photo img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 68% center;
 }
 
 .sf-pdp__title {

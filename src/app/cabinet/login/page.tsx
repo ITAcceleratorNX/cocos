@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { StoreHeader } from "@/components/storefront/StoreHeader";
 import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useI18n } from "@/components/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import "@/app/storefront.css";
@@ -110,10 +111,9 @@ export default function CabinetLoginPage() {
               )}
               <div className="sf-field">
                 <label htmlFor="password">{t("login_password")}</label>
-                <input
+                <PasswordInput
                   id="password"
                   className={`sf-input ${error ? "is-error" : ""}`}
-                  type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"

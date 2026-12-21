@@ -5,6 +5,7 @@ import Link from "next/link";
 import { StoreHeader } from "@/components/storefront/StoreHeader";
 import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { PhoneInput } from "@/components/PhoneInput";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useI18n } from "@/components/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import "@/app/storefront.css";
@@ -166,10 +167,9 @@ export default function PartnerApplyPage() {
                 </div>
                 <div className="sf-field">
                   <label htmlFor="password">{t("partner_password")}</label>
-                  <input
+                  <PasswordInput
                     id="password"
                     className={`sf-input ${fieldErrors.password ? "is-error" : ""}`}
-                    type="password"
                     required
                     minLength={6}
                     autoComplete="new-password"
@@ -180,10 +180,9 @@ export default function PartnerApplyPage() {
                 </div>
                 <div className="sf-field">
                   <label htmlFor="password2">{t("partner_password2")}</label>
-                  <input
+                  <PasswordInput
                     id="password2"
                     className={`sf-input ${fieldErrors.password2 ? "is-error" : ""}`}
-                    type="password"
                     required
                     minLength={6}
                     autoComplete="new-password"

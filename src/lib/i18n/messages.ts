@@ -220,6 +220,8 @@ const ru = {
   ui_clear: "Очистить",
   ui_done: "Готово",
   ui_time: "Время",
+  password_show: "Показать пароль",
+  password_hide: "Скрыть пароль",
 } as const;
 
 export type MessageKey = keyof typeof ru;
@@ -426,6 +428,8 @@ const kk: Record<MessageKey, string> = {
   ui_clear: "Тазалау",
   ui_done: "Дайын",
   ui_time: "Уақыт",
+  password_show: "Құпия сөзді көрсету",
+  password_hide: "Құпия сөзді жасыру",
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {
